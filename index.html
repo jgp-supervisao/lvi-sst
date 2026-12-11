@@ -197,10 +197,55 @@ html,body{background:#e8e9ee}
 .dlg::backdrop{background:rgba(0,0,0,.45)}.dlg h3{margin:0 0 6px}.dlg textarea{min-height:90px}
 .excl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;font-size:13px}
 .excl .cod{font-weight:700}.excl .j{margin:6px 0;padding:6px 8px;background:#f4f4f6;border-radius:6px}
+.ritem .pend{color:#8a5a00}
+
+/* ===== Rev. 8: menu lateral e páginas ===== */
+.side{position:fixed;top:51px;left:0;bottom:0;width:228px;background:#fff;border-right:1px solid var(--line);padding:12px 10px 60px;z-index:9;transition:width .2s;overflow-x:hidden;overflow-y:auto}
+.side a,.side button.it{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font:inherit;font-size:14px;white-space:nowrap;margin-bottom:2px;background:none;border:0;cursor:pointer;text-align:left}
+.side .i{width:22px;text-align:center;font-size:17px;flex:none}
+.side a:hover,.side button.it:hover{background:#f1f1f4}.side a.on{background:var(--ink);color:#fff;font-weight:600}
+.side .sep{height:1px;background:var(--line);margin:8px 6px}
+.side .rot{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding:6px 12px 4px}
+.side .recolher{position:fixed;bottom:12px;left:10px;width:208px;font:inherit;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;color:var(--mut);transition:width .2s}
+body.rec .side{width:64px}body.rec .side .tx,body.rec .side .rot{display:none}
+body.rec .side a,body.rec .side button.it{justify-content:center;padding:10px 0}
+body.rec .side .recolher{width:44px;font-size:0}body.rec .side .recolher::after{content:"»";font-size:16px}
+body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-left:64px}
+.hamb{display:none;font:inherit;font-size:22px;background:none;border:0;color:#fff;cursor:pointer;padding:0 4px;line-height:1}
+.fab{display:none}
+.vertodas{display:block;text-align:center;padding:10px;font-size:14px;color:var(--ink);font-weight:600;text-decoration:none;border-top:1px solid var(--line);margin-top:6px}
+@media (max-width:760px){
+ .hamb{display:block}
+ header.top h1{font-size:0}header.top h1::after{content:"SST · SP-123";font-size:15px;white-space:nowrap}
+ .side{top:0;width:270px;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.2);z-index:40;padding-top:16px}
+ body.aberto .side{transform:none}
+ body.aberto::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
+ body.temside main,body.temside.rec main{margin-left:0}.side .recolher{display:none}
+ body.rec .side .tx,body.rec .side .rot{display:revert}body.rec .side{width:270px}
+ body.temside .fab{display:flex;position:fixed;right:18px;bottom:22px;width:58px;height:58px;border-radius:50%;background:var(--ink);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:20;border:0;cursor:pointer;transition:transform .15s}
+ body.fabon .fab{transform:rotate(45deg)}
+ .fabmenu{position:fixed;right:18px;bottom:90px;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+ .fabmenu a{background:#fff;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:14px;font-weight:600}
+}
+@media (min-width:761px){.fabmenu{display:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 7</span><button class="hbtn" id="btnAdm" type="button" title="Administração" hidden>⚙ Admin</button><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Menu" hidden>☰</button><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 8</span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<nav class="side" id="side" hidden>
+  <a href="#/painel" data-pag="painel"><span class="i">🏠</span><span class="tx">Painel principal</span></a>
+  <div id="acoes"><div class="sep"></div><div class="rot">Registrar</div>
+    <a href="lv.html?nova=1"><span class="i">📋</span><span class="tx">Aplicar nova LV</span></a>
+    <a href="avulso.html?nova=1"><span class="i">⚠️</span><span class="tx">Registro avulso</span></a></div>
+  <div class="sep"></div><div class="rot">Consultar</div>
+  <a href="#/analise" data-pag="analise"><span class="i">📊</span><span class="tx">Análise de dados</span></a>
+  <a href="#/lvis" data-pag="lvis"><span class="i">🗂</span><span class="tx">LVIs</span></a>
+  <a href="#/obs" data-pag="obs"><span class="i">🔎</span><span class="tx">Observações</span></a>
+  <div id="sideAdm" hidden><div class="sep"></div><button class="it" id="btnAdm" type="button"><span class="i">⚙</span><span class="tx">Admin</span></button></div>
+  <button class="recolher" id="btnRecolher" type="button">« Recolher menu</button>
+</nav>
+<button class="fab" id="fab" type="button" aria-label="Novo registro" hidden><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3v20M3 13h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
+<div class="fabmenu" id="fabMenu" hidden><a href="lv.html?nova=1">📋 Aplicar nova LV</a><a href="avulso.html?nova=1">⚠️ Registro avulso</a></div>
 <div class="simfaixa" id="simFaixa" hidden></div>
 <div class="menuusr" id="menuUsr" hidden>
   <div class="who" id="muWho"></div>
@@ -211,16 +256,12 @@ html,body{background:#e8e9ee}
 
 <main id="app" hidden>
   <div class="ola"><b id="ola"></b><span class="hint" id="sub"></span></div>
-  <nav class="acoes" id="acoes">
-    <a class="acao lv" href="lv.html?nova=1"><span class="ic">📋</span><div><b>Aplicar nova LV</b><span>Lista de verificação com pauta fixa (C, NC, NA, CI)</span></div></a>
-    <a class="acao av" href="avulso.html?nova=1"><span class="ic">⚠️</span><div><b>Registro avulso</b><span>Inspeção aberta, apontamentos livres</span></div></a>
-  </nav>
-  <div id="avisos"></div>
-  <div class="pedidos" id="pedidos" hidden></div>
+  <div id="avisos" data-em="painel"></div>
+  <div data-em="painel obs"><div class="pedidos" id="pedidos" hidden></div></div>
   <div class="offline" id="offline" hidden>Sem conexão com a internet. Você pode aplicar LVs e registrar OBS normalmente; elas ficam guardados no aparelho e são enviados quando a conexão voltar. O Painel aparece quando houver internet.</div>
 
   <div id="painel">
-  <p class="titpainel">Painel</p>
+  <p class="titpainel" id="titPag">Painel principal</p>
   <!-- filtros: aplicam sozinhos -->
   <section class="card">
     <div class="ftop"><b>Filtros</b><span class="st" id="status"></span><button class="btn sec sm" type="button" id="btnLimpar">Limpar</button></div>
@@ -237,8 +278,9 @@ html,body{background:#e8e9ee}
   </section>
 
   <!-- indicadores -->
-  <p class="grupo">Indicadores</p>
-  <section class="kpis" id="kpis"></section>
+  <div data-em="painel analise"><p class="grupo">Indicadores</p>
+  <section class="kpis" id="kpis"></section></div>
+  <div data-em="analise">
   <p class="grupo">Gráficos</p>
   <section class="graficos">
     <div class="card"><p class="gt">OBS em aberto por criticidade</p><p class="gsub">A partir de dezembro/2026 (as OBS da versão antiga não têm criticidade)</p><div id="gCrit"></div></div>
@@ -251,6 +293,8 @@ html,body{background:#e8e9ee}
     <div class="card"><p class="gt">Mapa de calor · últimas 2 semanas</p><p class="gsub" id="hm14sub"></p><div class="hm" id="hm14"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais</div></div>
     <div class="card"><p class="gt">Mapa de calor · todo o histórico, por semana</p><p class="gsub">Todas as observações desde a primeira inspeção · só as semanas com inspeção (semana começando na segunda-feira)</p><div class="hm" id="hmTudo"></div><div class="escala">menos <i style="background:#cce3fd"></i><i style="background:#9dc8f7"></i><i style="background:#6aabf1"></i><i style="background:#338ced"></i><i style="background:#2370cd"></i><i style="background:#1757ac"></i><i style="background:#0e3d7e"></i> mais · role para o lado para ver as semanas anteriores</div></div>
   </section>
+  </div>
+  <div data-em="painel">
   <p class="grupo">Mapa das inspeções</p>
   <section class="card" id="secMapa">
     <p class="gt">Mapa das inspeções</p>
@@ -258,6 +302,8 @@ html,body{background:#e8e9ee}
     <div id="mapaInsp"></div>
     <div class="mlegenda"><span><i style="background:#1b7f3b"></i>LV ≥ 90%</span><span><i style="background:#d99a00"></i>LV 75–90%</span><span><i style="background:#c62828"></i>LV &lt; 75%</span><span><i style="background:#3b5bdb"></i>Registro avulso</span><span><i style="background:#8c8c91"></i>LV versão antiga</span></div>
   </section>
+  </div>
+  <div data-em="analise">
   <p class="grupo">Recorrência</p>
   <section class="card rec" id="secRec">
     <p class="gt">Análise de recorrência</p>
@@ -267,19 +313,20 @@ html,body{background:#e8e9ee}
     <p class="gsub" style="margin-top:8px">As perguntas da versão antiga e da atual são diferentes, então a recorrência é contada dentro de cada versão. Nos registros avulsos, conta o tema.</p>
   </section>
 
+  </div>
   <!-- caixa 1: inspeções -->
-  <p class="grupo">Inspeções e OBS</p>
-  <section class="caixa">
-    <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><button class="btn sec sm" type="button" id="btnLote">⬇ Baixar em lote</button><button class="btn sec sm" type="button" id="csvInsp">CSV</button></div>
+  <p class="grupo" data-em="painel">Inspeções (LVIs) e Observações (OBS)</p>
+  <section class="caixa" data-em="painel lvis">
+    <div class="cab"><h2>Inspeções <small id="totInsp"></small></h2><span data-em="lvis"><button class="btn sec sm" type="button" id="btnLote">⬇ Baixar em lote</button> <button class="btn sec sm" type="button" id="csvInsp">CSV</button></span></div>
     <div class="lotebar" id="loteBar" hidden><span id="loteInfo">Marque as inspeções</span><label class="ch"><input type="checkbox" id="loteWord" checked> incluir Word (LVs)</label><button class="btn sec sm" type="button" id="loteTodas">Marcar todas da lista</button><button class="btn sm" type="button" id="loteBaixar" disabled>Baixar .zip</button><button class="btn sec sm" type="button" id="loteSair">Cancelar</button></div>
     <div class="rascbox" id="rascLV" hidden></div>
     <div class="corpo" id="listaInsp"></div>
   </section>
 
   <!-- caixa 2: desvios -->
-  <section class="caixa">
-    <div class="cab"><h2 id="tituloDesv">OBS em aberto <small id="totDesv"></small></h2><span id="chipInsp"></span><button class="btn sec sm" type="button" id="csvDesv">CSV</button></div>
-    <div class="filtros" style="padding:10px 14px 0">
+  <section class="caixa" data-em="painel obs">
+    <div class="cab"><h2 id="tituloDesv">OBS em aberto <small id="totDesv"></small></h2><span id="chipInsp"></span><span data-em="obs"><button class="btn sec sm" type="button" id="csvDesv">CSV</button></span></div>
+    <div class="filtros" style="padding:10px 14px 0" data-em="obs">
       <label class="f">Situação<select id="fStatus"><option value="__abertos">Em aberto</option><option value="__venc">Vencidos</option><option>Aberta</option><option>Em atendimento</option><option value="__pedidos">Pedidos aguardando avaliação</option><option>Encerramento solicitado</option><option>Prorrogação solicitada</option><option>Encerrada</option><option>Versão antiga</option><option value="">Todas</option></select></label>
       <label class="f">Criticidade<select id="fGrav"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
       <label class="f">Tipo<select id="fTipo"><option value="">NC e CI</option><option value="NC">NC</option><option value="CI">CI (correção imediata)</option><option value="RA">Registros de ação (avulso)</option></select></label>
@@ -404,6 +451,7 @@ html,body{background:#e8e9ee}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="nuvem.js"></script>
 <script src="word.js"></script>
 <script>
 "use strict";
@@ -456,7 +504,10 @@ function cabecalhoPerfil(){
   $("#sub").textContent = exec ? `Executora${empresa() ? " · " + empresa() : ""}: responda às observações em aberto e solicite o encerramento.`
     : papel() === "consulta" ? "Seu acesso é de consulta." : "";
   $("#acoes").hidden = soConsulta;
-  $("#btnAdm").hidden = PERFIL.papel !== "admin";
+  $("#sideAdm").hidden = PERFIL.papel !== "admin";
+  $("#side").hidden = false; $("#btnMenu").hidden = false; document.body.classList.add("temside");
+  $("#fab").hidden = soConsulta;
+  mostrarPag();
   $("#muWho").innerHTML = `${esc(PERFIL.nome)}<br>${esc(PERFIL.email)} · perfil ${esc(PERFIL.papel)}${PERFIL.empresa ? " · " + esc(PERFIL.empresa) : ""}`;
   const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" };
   $("#simFaixa").hidden = !simulando();
@@ -540,9 +591,37 @@ $("#fSenha").addEventListener("submit", async (e) => {
 if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { $("#login").hidden = true; mostrarSenha("recuperacao"); } });
 if (location.hash === "#esqueci") setTimeout(() => { $("#lMsg").textContent = "Digite o seu e-mail e toque em “Esqueci minha senha”."; $("#lEmail").focus(); }, 300);
 
+
+/* ---------- Rev. 8: menu lateral e páginas (Painel principal, Análise de dados, LVIs, Observações) ---------- */
+const PAGINAS = { painel: "Painel principal", analise: "Análise de dados", lvis: "LVIs", obs: "Observações" };
+let PAG = "painel";
+function pagDoHash(){ const m = location.hash.match(/^#\/(\w+)/); return m && PAGINAS[m[1]] ? m[1] : "painel"; }
+function mostrarPag(){
+  const ant = PAG; PAG = pagDoHash();
+  document.body.dataset.pag = PAG;
+  $("#titPag").textContent = PAGINAS[PAG];
+  document.querySelectorAll("[data-em]").forEach((el) => { el.hidden = !el.dataset.em.split(" ").includes(PAG); });
+  document.querySelectorAll("#side a[data-pag]").forEach((a) => a.classList.toggle("on", a.dataset.pag === PAG));
+  if (PAG === "painel" && ant !== "painel") { INSP_SEL = null; $("#fStatus").value = "__abertos"; }
+  if (PAG !== "lvis" && LOTE) { LOTE = null; $("#loteBar").hidden = true; }
+  document.body.classList.remove("aberto", "fabon"); $("#fabMenu").hidden = true;
+  if (DADOS.lv.length || carregadoEm) render();
+  if (PAG === "painel" && MAPA) setTimeout(() => MAPA.invalidateSize(), 60);
+  if (ant !== PAG) scrollTo(0, 0);
+}
+function irPara(pag){ if (pagDoHash() === pag) mostrarPag(); else location.hash = "#/" + pag; }
+addEventListener("hashchange", () => { if (/^#\//.test(location.hash)) mostrarPag(); });
+$("#btnMenu").addEventListener("click", (e) => { e.stopPropagation(); document.body.classList.add("aberto"); });
+document.addEventListener("click", (e) => { if (document.body.classList.contains("aberto") && !e.target.closest("#side, #btnMenu")) document.body.classList.remove("aberto"); });
+$("#btnRecolher").addEventListener("click", () => { document.body.classList.toggle("rec"); ls.set("lvsst_menu_recolhido", document.body.classList.contains("rec")); if (MAPA) setTimeout(() => MAPA.invalidateSize(), 250); });
+if (ls.get("lvsst_menu_recolhido")) document.body.classList.add("rec");
+$("#fab").addEventListener("click", (e) => { e.stopPropagation(); const on = $("#fabMenu").hidden; $("#fabMenu").hidden = !on; document.body.classList.toggle("fabon", on); });
+document.addEventListener("click", (e) => { if (!$("#fabMenu").hidden && !e.target.closest("#fab, #fabMenu")) { $("#fabMenu").hidden = true; document.body.classList.remove("fabon"); } });
+
 /* ---------- meus rascunhos (LV e registro avulso) ---------- */
-// Ficam só no aparelho em que foram começados, visíveis só para quem começou, e são eliminados 3 dias após a última alteração.
-const RASC_DIAS = 3;
+// Rev. 8: ficam no aparelho e, com internet, na conta do usuário (tabela "rascunhos"): aparecem em qualquer aparelho em que ele entrar.
+// Visíveis só para o dono; eliminados RASC_DIAS dias após a última alteração.
+const RASC_DIAS = window.Nuvem ? Nuvem.RASC_DIAS : 5;
 const RASC = {
   LV: { atual: "lvsst_estado_v1" + SUF, lista: "lvsst_rascunhos_v1" + SUF, pagina: "lv.html", nome: "LV" },
   IA: { atual: "lvaberta_estado_v1" + SUF, lista: "lvaberta_rascunhos_v1" + SUF, pagina: "avulso.html", nome: "registro avulso" }
@@ -569,7 +648,7 @@ async function apagarFotosDe(ids){
     } catch { res(); }
   });
 }
-// lista os rascunhos de um tipo; apaga os vencidos (3 dias) deste aparelho
+// lista os rascunhos de um tipo; apaga os vencidos deste aparelho
 async function rascunhosDe(tipo){
   const k = RASC[tipo], venc = [];
   let lista = ls.get(k.lista) || [];
@@ -592,7 +671,25 @@ function rascExpira(st){
   const h = Math.max(0, Math.round((Date.parse(st.alterado) + RASC_DIAS * 864e5 - Date.now()) / 36e5));
   return h >= 24 ? `elimina em ${Math.ceil(h / 24)} dia${Math.ceil(h / 24) === 1 ? "" : "s"}` : `elimina em ${h} h`;
 }
+let NUVEM_EM = 0, NUVEM_RODANDO = false;
+function pendenteNuvem(tipo, st){
+  const c = ls.get("lvsst_nuvem_" + tipo + SUF + "_" + PERFIL?.id) || {};
+  return !c[st.id] || (st.alterado && new Date(st.alterado).toISOString() > (c[st.id].alt || ""));
+}
 async function montarRascunhosHome(){
+  await desenharRascunhos();
+  // traz da conta os rascunhos feitos em outros aparelhos e envia os deste (no máximo a cada 15 s)
+  if (!window.Nuvem || !sb || !PERFIL || !navigator.onLine || NUVEM_RODANDO || Date.now() - NUVEM_EM < 15000) return;
+  if (!(papel() === "inspetor" || papel() === "admin") || simulando()) return;
+  NUVEM_RODANDO = true;
+  try {
+    Nuvem.iniciar({ sb, uid: PERFIL.id, teste: MODO_TESTE });
+    await Nuvem.sincronizar("LV", true); await Nuvem.sincronizar("IA", true);
+    NUVEM_EM = Date.now();
+  } finally { NUVEM_RODANDO = false; }
+  await desenharRascunhos();
+}
+async function desenharRascunhos(){
   for (const [tipo, alvo] of [["LV", "#rascLV"], ["IA", "#rascIA"]]) {
     const box = $(alvo);
     if (!PERFIL || !(papel() === "inspetor" || papel() === "admin")) { box.hidden = true; continue; }
@@ -601,9 +698,9 @@ async function montarRascunhosHome(){
     if (!l.length) { box.innerHTML = ""; continue; }
     const k = RASC[tipo];
     box.innerHTML = `<h3>📝 Meus rascunhos de ${k.nome} (${l.length})</h3>
-      <p class="hint">Visíveis só para você, neste aparelho. São eliminados automaticamente ${RASC_DIAS} dias depois da última alteração.</p>
+      <p class="hint">Visíveis só para você, em qualquer aparelho em que entrar com o seu login. São eliminados automaticamente ${RASC_DIAS} dias depois da última alteração.</p>
       ${tipo === "LV" ? `<div class="row" style="margin:6px 0 8px"><a class="btn sm" href="lv.html?lote=1">📤 Concluir e enviar em lote</a></div>` : ""}
-      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span></div>
+      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span>${navigator.onLine && pendenteNuvem(tipo, st) ? ' · <span class="pend">⏳ ainda não enviado à sua conta</span>' : ""}</div>
         <a class="btn sm" href="${k.pagina}?rascunho=${encodeURIComponent(st.id)}">Continuar</a>
         <button class="ico" type="button" data-rdel="${tipo}|${esc(st.id)}" title="Excluir rascunho" aria-label="Excluir rascunho">🗑</button></div>`).join("")}`;
   }
@@ -619,7 +716,9 @@ document.addEventListener("click", async (e) => {
   if (!confirm("Excluir este rascunho, inclusive as fotos? Não dá para desfazer.")) return;
   ls.set(k.lista, (ls.get(k.lista) || []).filter((st) => st.id !== id));
   const at = ls.get(k.atual); if (at && at.id === id && !at.final) ls.del(k.atual);
-  await apagarFotosDe([id]); montarRascunhosHome();
+  await apagarFotosDe([id]);
+  if (window.Nuvem && PERFIL) { Nuvem.iniciar({ sb, uid: PERFIL.id, teste: MODO_TESTE }); await Nuvem.excluir(tipo, id); }
+  desenharRascunhos();
 });
 
 /* ---------- modo teste ---------- */
@@ -771,7 +870,9 @@ function render(){
   mapaInspecoes(lv);
   // caixa de inspeções
   $("#totInsp").textContent = `(${fmt(lv.length)})`;
-  $("#listaInsp").innerHTML = lv.length ? lv.map(cartaoInsp).join("") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
+  const noPainel = PAG === "painel", LIM = 5;
+  $("#totInsp").previousSibling.textContent = noPainel ? "Inspeções recentes " : "Inspeções ";
+  $("#listaInsp").innerHTML = lv.length ? (noPainel ? lv.slice(0, LIM) : lv).map(cartaoInsp).join("") + (noPainel && lv.length > LIM ? `<a class="vertodas" href="#/lvis">Ver todas as LVIs (${fmt(lv.length)}) ›</a>` : "") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
   // caixa de desvios
   const st = $("#fStatus").value;
   const sel = INSP_SEL && DADOS.lv.find((x) => x.id === INSP_SEL);
@@ -779,7 +880,7 @@ function render(){
   $("#totDesv").textContent = `(${fmt(nc.length)})`;
   $("#chipInsp").innerHTML = sel ? `<span class="chip">Só da inspeção ${esc(sel.codigo)}<button type="button" id="limparInsp" aria-label="Mostrar todas">×</button></span>` : "";
   if ($("#limparInsp")) $("#limparInsp").onclick = () => { INSP_SEL = null; render(); };
-  $("#listaDesv").innerHTML = nc.length ? nc.map(cartaoNC).join("") : `<div class="vazio">${st === "__abertos" ? "Nenhuma OBS em aberto com estes filtros. 👍" : "Nenhuma OBS com estes filtros."}</div>`;
+  $("#listaDesv").innerHTML = nc.length ? (noPainel ? nc.slice(0, LIM) : nc).map(cartaoNC).join("") + (noPainel && nc.length > LIM ? `<a class="vertodas" href="#/obs">Ver todas as OBS (${fmt(nc.length)}) ›</a>` : "") : `<div class="vazio">${st === "__abertos" ? "Nenhuma OBS em aberto com estes filtros. 👍" : "Nenhuma OBS com estes filtros."}</div>`;
   $("#status").textContent = carregadoEm ? "atualizado às " + carregadoEm.toTimeString().slice(0, 5) : "";
 }
 function barras(alvo, dados, tagClasse, rotulo = "em aberto"){
@@ -824,6 +925,8 @@ function mapaCalor(alvo, lista, colunas, chaveCol, rotCol, fds, nInsp){
     </tbody></table>`;
 }
 const PERG_ALIAS = {
+  "o alarme sonoro de ré está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?":
+  "o alarme sonoro de ré, acionado automaticamente ao engatar a ré, está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?",
   "os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? ex.: operadores, motoristas, trabalhadores em altura, operadores de motosserra etc.":
   "os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? ex.: operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.",
   "as instalações, cabos e extensões estão em condições seguras e protegidos por dispositivo dr?":
@@ -1253,9 +1356,9 @@ async function urlAssinada(path){ const { data, error } = await sb.storage.from(
 document.addEventListener("click", async (e) => {
   const tr = e.target.closest("[data-trat]");
   if (tr) { abrirTratativa(Number(tr.dataset.trat)); return; }
-  if (e.target.id === "verPedidos") { INSP_SEL = null; $("#fStatus").value = "__pedidos"; render(); $("#listaDesv").closest(".caixa").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (e.target.id === "verPedidos") { INSP_SEL = null; $("#fStatus").value = "__pedidos"; irPara("obs"); return; }
   const vd = e.target.closest("[data-verdesv]");
-  if (vd) { INSP_SEL = vd.dataset.verdesv; $("#fStatus").value = ""; render(); $("#listaDesv").closest(".caixa").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (vd) { INSP_SEL = vd.dataset.verdesv; $("#fStatus").value = ""; irPara("obs"); return; }
   const pdf = e.target.closest("[data-pdf]");
   if (pdf) { const w = window.open("", "_blank"); try { const u = await urlAssinada(pdf.dataset.pdf); if (w) w.location = u; else location.href = u; } catch (er) { if (w) w.close(); alert("Não foi possível abrir o PDF: " + er.message); } return; }
   const ap = e.target.closest("[data-apagar]");

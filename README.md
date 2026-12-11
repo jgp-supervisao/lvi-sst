@@ -2,10 +2,11 @@
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | **Tela inicial**: login, os botões *Aplicar nova LV* e *Registrar OBS avulsa* no topo e, logo abaixo, o **Painel** (filtros, indicadores, gráficos, inspeções e OBS em aberto). No rodapé: Modo teste, Trocar minha senha e Usuários (admin). Sem internet, os dois botões continuam funcionando e o Painel volta quando a conexão voltar. O papel `consulta` vê só o Painel. |
+| `index.html` | **Tela inicial**: login, menu lateral (Painel principal, Aplicar nova LV, Registro avulso, Análise de dados, LVIs, Observações, Admin) e o **Painel principal** (filtros, indicadores, mapa, inspeções recentes e OBS em aberto). No rodapé: Modo teste, Trocar minha senha e Usuários (admin). Sem internet, os dois botões continuam funcionando e o Painel volta quando a conexão voltar. O papel `consulta` vê só o Painel. |
 | `lv.html` | A LV de pauta fixa. Ao concluir, gera o PDF como antes e envia a LV completa, as fotos e o PDF ao banco. |
 | `avulso.html` | Inspeção aberta / OBS avulsa: cabeçalho e apontamentos livres. Ao finalizar, gera o PDF e envia ao banco. |
 | `usuarios.html` | **Usuários** (só admin): cadastrar usuários, mudar nome/papel/ativo e **definir senha provisória** de qualquer um, sem depender de e-mail. Acesso pela tela de início › “Usuários (cadastro e senhas)”. |
+| `nuvem.js` | Rascunhos na conta do usuário (Rev8): espelha os rascunhos do aparelho no Supabase e traz os feitos em outros aparelhos. |
 | `consulta.html` | Só redireciona para a tela inicial (para links antigos continuarem funcionando). |
 | `supabase/functions/gerenciar-usuarios` | Função de servidor usada pela página Usuários (já publicada no projeto pelo Claude). |
 | `supabase/schema.sql` | Cria o banco: tabelas, permissões, funções e a pasta de fotos/PDFs. |
@@ -110,6 +111,15 @@ Para atualizar depois: no repositório, abra o arquivo › ✏️ editar, ou fa�
   - do avulso = código da inspeção + número do apontamento, ex.: `#037_SP-123-LVI-SST-26.11.26-2_Drenagem-A01`.
 - **Desvio avulso depois de finalizado**: continua editável no aparelho. Qualquer alteração fica marcada como **"⚠ Alterações ainda não enviadas"** até você tocar em *Finalizar* de novo (gera o PDF e envia) ou em *Enviar ao banco*. Pode ser finalizado sem apontamentos, e aí o PDF registra que nenhum desvio foi identificado.
 - **Tela de início**: avisa se há LV ou inspeção avulsa concluída neste aparelho que ainda não foi enviada ao banco.
+
+## Novidades da Rev8
+
+- **Menu lateral** no lugar dos botões do topo: Painel principal, Aplicar nova LV, Registro avulso, Análise de dados, LVIs, Observações e Admin. No computador, ele pode ser recolhido para mostrar só os ícones. No celular, abre pelo ☰, e o botão **+** no canto dá acesso rápido a Nova LV e Registro avulso. Cada perfil vê só o que pode usar.
+- **Painel principal** enxuto: filtros, indicadores, mapa das inspeções, as 5 inspeções mais recentes e as 5 OBS em aberto, com "Ver todas". Gráficos, mapas de calor e recorrência foram para **Análise de dados**. A lista completa de LVIs (lote, CSV, Word, reinspeção, exclusão) fica em **LVIs**, e a de OBS (filtros, CSV, fluxo da executora) em **Observações**.
+- **Rascunhos vinculados ao login**: o rascunho continua sendo salvo na hora no aparelho e, com internet, sobe com as fotos para a conta do usuário (tabela `rascunhos` e bucket privado `rascunhos`). Assim aparece em "Meus rascunhos" em qualquer aparelho em que ele entrar. A versão mais recente prevalece. Rascunho finalizado ou excluído sai do servidor. Os rascunhos que já estavam nos celulares sobem sozinhos na primeira abertura da Rev8.
+- **Validade dos rascunhos: 5 dias** depois da última alteração (antes, 3).
+- **Pergunta 10.2**: o texto passa a dizer "acionado automaticamente ao engatar a ré".
+- Banco: `supabase/rev8.sql` (já aplicado no projeto). Registros avulsos #001 a #003 de 11/12/2026 apagados; a numeração dos registros avulsos recomeça em #001.
 
 ## Novidades da Rev7
 
