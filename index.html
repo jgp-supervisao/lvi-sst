@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1d1f">
 <title>Supervisão de SST · SP-123</title>
+<script src="prefs.js"></script>
 <style>
 :root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--card:#fff;--c:#1b6e2d;--nc:#c62828;--ci:#8a5a00;--bar:#4b5563}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -187,7 +188,7 @@ html,body{background:#e8e9ee}
 .grupo{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#55565c;margin:22px 0 10px}
 .grupo::after{content:"";flex:1;height:1px;background:#c9cad1}
 .graficos,.mapas{gap:14px}
-#mapaInsp{height:420px;border-radius:10px;border:1px solid var(--line);background:#eef0f3;z-index:0}
+#mapaInsp{position:relative;height:420px;border-radius:10px;border:1px solid var(--line);background:#eef0f3;z-index:0}
 .mlegenda{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:8px}.mlegenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .mpop{font-size:12px;line-height:1.4}.mpop b{font-size:13px}
 .lotebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#fff7e6;border-bottom:1px solid #e0b56a;font-size:13px}
@@ -197,7 +198,7 @@ html,body{background:#e8e9ee}
 .dlg::backdrop{background:rgba(0,0,0,.45)}.dlg h3{margin:0 0 6px}.dlg textarea{min-height:90px}
 .excl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;font-size:13px}
 .excl .cod{font-weight:700}.excl .j{margin:6px 0;padding:6px 8px;background:#f4f4f6;border-radius:6px}
-.ritem .pend{color:#8a5a00}
+.ritem .pend{color:#8a5a00;font-weight:600}.ritem .nok{color:#1b6e2d;font-weight:600}
 
 /* ===== Rev. 8: menu lateral e páginas ===== */
 .side{position:fixed;top:51px;left:0;bottom:0;width:228px;background:#fff;border-right:1px solid var(--line);padding:12px 10px 60px;z-index:9;transition:width .2s;overflow-x:hidden;overflow-y:auto}
@@ -228,10 +229,12 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
  .fabmenu a{background:#fff;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:14px;font-weight:600}
 }
 @media (min-width:761px){.fabmenu{display:none!important}}
+#btnPerto.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pdfa{display:inline-flex;align-items:center;justify-content:center;width:110px;height:82px;border-radius:8px;background:#f1f1f4;font-size:13px;font-weight:700;color:#1d1d1f;text-decoration:none;margin:0 6px 6px 0}
 </style>
 </head>
 <body>
-<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Menu" hidden>☰</button><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 8</span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Menu" hidden>☰</button><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 9</span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <nav class="side" id="side" hidden>
   <a href="#/painel" data-pag="painel"><span class="i">🏠</span><span class="tx">Painel principal</span></a>
   <div id="acoes"><div class="sep"></div><div class="rot">Registrar</div>
@@ -249,6 +252,7 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
 <div class="simfaixa" id="simFaixa" hidden></div>
 <div class="menuusr" id="menuUsr" hidden>
   <div class="who" id="muWho"></div>
+  <button type="button" id="btnPrefs">⚙ Configurações</button>
   <button type="button" id="btnTrocar">🔑 Trocar minha senha</button>
   <button type="button" id="btnSair">↩ Sair</button>
 </div>
@@ -325,7 +329,7 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
 
   <!-- caixa 2: desvios -->
   <section class="caixa" data-em="painel obs">
-    <div class="cab"><h2 id="tituloDesv">OBS em aberto <small id="totDesv"></small></h2><span id="chipInsp"></span><span data-em="obs"><button class="btn sec sm" type="button" id="csvDesv">CSV</button></span></div>
+    <div class="cab"><h2 id="tituloDesv">OBS em aberto <small id="totDesv"></small></h2><span id="chipInsp"></span><button class="btn sec sm" type="button" id="btnPerto" title="OBS em aberto num raio de 500 m da sua localização">📍 Perto de mim</button><span data-em="obs"><button class="btn sec sm" type="button" id="csvDesv">CSV</button></span></div>
     <div class="filtros" style="padding:10px 14px 0" data-em="obs">
       <label class="f">Situação<select id="fStatus"><option value="__abertos">Em aberto</option><option value="__venc">Vencidos</option><option>Aberta</option><option>Em atendimento</option><option value="__pedidos">Pedidos aguardando avaliação</option><option>Encerramento solicitado</option><option>Prorrogação solicitada</option><option>Encerrada</option><option>Versão antiga</option><option value="">Todas</option></select></label>
       <label class="f">Criticidade<select id="fGrav"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
@@ -452,6 +456,8 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="nuvem.js"></script>
+<script src="eixo.js"></script>
+<script src="cadastros.js"></script>
 <script src="word.js"></script>
 <script>
 "use strict";
@@ -550,6 +556,11 @@ $("#loginForm").addEventListener("submit", async (e) => {
 });
 $("#btnUser").addEventListener("click", (e) => { e.stopPropagation(); $("#menuUsr").hidden = !$("#menuUsr").hidden; });
 document.addEventListener("click", (e) => { if (!$("#menuUsr").hidden && !e.target.closest("#menuUsr")) $("#menuUsr").hidden = true; });
+$("#btnPrefs").addEventListener("click", () => {
+  $("#menuUsr").hidden = true; if (!window.Prefs) return;
+  const pode = PERFIL && ["inspetor", "admin"].includes(papel()) && !simulando();
+  Prefs.abrir(pode && window.Cadastros ? { cadastros: () => Cadastros.abrir({ sb, admin: papel() === "admin" }) } : {});
+});
 $("#btnSair").addEventListener("click", async () => {
   if (!confirm(`Sair do usuário ${PERFIL.nome}?`)) return;
   try { await sb?.auth.signOut(); } catch {}
@@ -618,7 +629,31 @@ if (ls.get("lvsst_menu_recolhido")) document.body.classList.add("rec");
 $("#fab").addEventListener("click", (e) => { e.stopPropagation(); const on = $("#fabMenu").hidden; $("#fabMenu").hidden = !on; document.body.classList.toggle("fabon", on); });
 document.addEventListener("click", (e) => { if (!$("#fabMenu").hidden && !e.target.closest("#fab, #fabMenu")) { $("#fabMenu").hidden = true; document.body.classList.remove("fabon"); } });
 
+/* ---------- Rev. 9: OBS em aberto perto de mim (raio de 500 m) ---------- */
+const RAIO_PERTO = 500;
+let PERTO = null;   // { lat, lon } quando o filtro está ligado
+function distM(a, b){ const R = 6371000, r = Math.PI / 180; const dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function ligarPerto(){
+  const b = $("#btnPerto");
+  if (PERTO) { PERTO = null; b.classList.remove("on"); b.textContent = "📍 Perto de mim"; render(); return; }
+  if (!navigator.geolocation) { alert("Este aparelho não informa a localização."); return; }
+  b.textContent = "📍 Localizando…";
+  navigator.geolocation.getCurrentPosition((pos) => {
+    PERTO = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    b.classList.add("on"); b.textContent = `📍 Até ${RAIO_PERTO} m de você · desligar`;
+    if (PAG === "painel" || PAG === "obs") render(); else irPara("obs");
+  }, (e) => { b.textContent = "📍 Perto de mim"; alert("Não foi possível obter a localização: " + (e.message || "permissão negada") + "."); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+$("#btnPerto").addEventListener("click", ligarPerto);
+if (/[?&]perto=1/.test(location.search)) setTimeout(ligarPerto, 1500);
+
 /* ---------- meus rascunhos (LV e registro avulso) ---------- */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-ratual]"); if (!b) return;
+  if (!navigator.onLine) { alert("Sem internet: os rascunhos de outros aparelhos aparecem quando a conexão voltar."); return; }
+  b.disabled = true; b.textContent = "🔄 Atualizando…"; NUVEM_EM = 0; await montarRascunhosHome();
+});
 // Rev. 8: ficam no aparelho e, com internet, na conta do usuário (tabela "rascunhos"): aparecem em qualquer aparelho em que ele entrar.
 // Visíveis só para o dono; eliminados RASC_DIAS dias após a última alteração.
 const RASC_DIAS = window.Nuvem ? Nuvem.RASC_DIAS : 5;
@@ -697,10 +732,10 @@ async function desenharRascunhos(){
     box.hidden = !l.length;
     if (!l.length) { box.innerHTML = ""; continue; }
     const k = RASC[tipo];
-    box.innerHTML = `<h3>📝 Meus rascunhos de ${k.nome} (${l.length})</h3>
+    box.innerHTML = `<h3 style="display:flex;align-items:center;gap:8px">📝 Meus rascunhos de ${k.nome} (${l.length})<span style="flex:1"></span><button class="btn sec sm" type="button" data-ratual>🔄 Atualizar</button></h3>${NUVEM_EM ? `<p class="hint" style="margin:-4px 0 6px">Atualizado às ${new Date(NUVEM_EM).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>` : ""}
       <p class="hint">Visíveis só para você, em qualquer aparelho em que entrar com o seu login. São eliminados automaticamente ${RASC_DIAS} dias depois da última alteração.</p>
       ${tipo === "LV" ? `<div class="row" style="margin:6px 0 8px"><a class="btn sm" href="lv.html?lote=1">📤 Concluir e enviar em lote</a></div>` : ""}
-      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span>${navigator.onLine && pendenteNuvem(tipo, st) ? ' · <span class="pend">⏳ ainda não enviado à sua conta</span>' : ""}</div>
+      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span>${pendenteNuvem(tipo, st) ? ' · <span class="pend">⏳ ainda não enviado à sua conta</span>' : ' · <span class="nok">✅ na sua conta</span>'}</div>
         <a class="btn sm" href="${k.pagina}?rascunho=${encodeURIComponent(st.id)}">Continuar</a>
         <button class="ico" type="button" data-rdel="${tipo}|${esc(st.id)}" title="Excluir rascunho" aria-label="Excluir rascunho">🗑</button></div>`).join("")}`;
   }
@@ -760,7 +795,7 @@ async function carregar(){
   const de = $("#fDe").value || "2000-01-01", ate = $("#fAte").value || "2100-12-31";
   const [nc, lv, hist, lvAll] = await Promise.all([
     sb.from("vw_nao_conformidades").select("*").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo").limit(10000),
-    sb.from("lvs").select("id,tipo,importada,base_lv_id,codigo,data,hora,projeto,executora,atividade,local,km,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000),
+    sb.from("lvs").select("id,tipo,importada,base_lv_id,codigo,data,hora,projeto,executora,atividade,local,km,sentido,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000),
     // histórico completo (sem o filtro de datas) para os mapas de calor e a recorrência
     sb.from("vw_nao_conformidades").select("id,lv_id,data,tipo,status,grupo,item,pergunta,descricao,local,atividade,projeto,executora,inspetor,tipo_inspecao,importada,teste").eq("teste", MODO_TESTE).order("data").limit(20000),
     // datas de todas as inspeções (para os mapas mostrarem só dias/semanas com inspeção)
@@ -824,7 +859,8 @@ function filtrar(){
   const ncBase = todos.filter((x) => x.tipo !== "RA");      // base dos indicadores (registro de ação não é OBS)
   const st = $("#fStatus").value, gv = $("#fGrav").value, tp = $("#fTipo").value;
   const fonte = tp === "RA" || INSP_SEL ? todos : ncBase;
-  const nc = fonte.filter((x) => {
+  let nc = fonte.filter((x) => {
+    if (PERTO) { if (!aberto(x) || x.lat == null || x.lon == null) return false; x._dist = distM(PERTO, x); if (x._dist > RAIO_PERTO) return false; }
     if (INSP_SEL && x.lv_id !== INSP_SEL) return false;
     if (tp && x.tipo !== tp) return false;
     if (x.tipo === "RA") return true;
@@ -832,8 +868,10 @@ function filtrar(){
     if (st === "__abertos") return aberto(x);
     if (st === "__venc") return vencida(x);
     if (st === "__pedidos") return pendente(x);
+    if (PERTO) return true;
     return !st || x.status === st;
   });
+  if (PERTO) nc = nc.slice().sort((a, b) => a._dist - b._dist);
   return { lv, nc, ncBase };
 }
 
@@ -871,12 +909,12 @@ function render(){
   // caixa de inspeções
   $("#totInsp").textContent = `(${fmt(lv.length)})`;
   const noPainel = PAG === "painel", LIM = 5;
-  $("#totInsp").previousSibling.textContent = noPainel ? "Inspeções recentes " : "Inspeções ";
-  $("#listaInsp").innerHTML = lv.length ? (noPainel ? lv.slice(0, LIM) : lv).map(cartaoInsp).join("") + (noPainel && lv.length > LIM ? `<a class="vertodas" href="#/lvis">Ver todas as LVIs (${fmt(lv.length)}) ›</a>` : "") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
+  $("#totInsp").previousSibling.textContent = noPainel ? "Últimas inspeções enviadas " : "Inspeções ";
+  $("#listaInsp").innerHTML = lv.length ? (noPainel ? lv.slice().sort((p, q) => String(q.enviada_em || "").localeCompare(String(p.enviada_em || ""))).slice(0, LIM) : lv).map(cartaoInsp).join("") + (noPainel && lv.length > LIM ? `<a class="vertodas" href="#/lvis">Ver todas as LVIs (${fmt(lv.length)}) ›</a>` : "") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
   // caixa de desvios
   const st = $("#fStatus").value;
   const sel = INSP_SEL && DADOS.lv.find((x) => x.id === INSP_SEL);
-  $("#tituloDesv").firstChild.textContent = (st === "__abertos" ? "OBS em aberto" : st === "__venc" ? "OBS vencidas" : st === "__pedidos" ? "Pedidos aguardando avaliação" : "OBS") + " ";
+  $("#tituloDesv").firstChild.textContent = PERTO ? `OBS em aberto a até ${RAIO_PERTO} m ` : (st === "__abertos" ? "OBS em aberto" : st === "__venc" ? "OBS vencidas" : st === "__pedidos" ? "Pedidos aguardando avaliação" : "OBS") + " ";
   $("#totDesv").textContent = `(${fmt(nc.length)})`;
   $("#chipInsp").innerHTML = sel ? `<span class="chip">Só da inspeção ${esc(sel.codigo)}<button type="button" id="limparInsp" aria-label="Mostrar todas">×</button></span>` : "";
   if ($("#limparInsp")) $("#limparInsp").onclick = () => { INSP_SEL = null; render(); };
@@ -925,6 +963,8 @@ function mapaCalor(alvo, lista, colunas, chaveCol, rotCol, fds, nInsp){
     </tbody></table>`;
 }
 const PERG_ALIAS = {
+  "as máquinas e os veículos terceirizados estão cadastrados e autorizados?":
+  "os terceiros (fretistas e prestadores de serviço) receberam a integração de segurança e cumprem as regras da obra na frente de trabalho (rotas e velocidade de circulação, sinalização, epi e orientações do encarregado)?",
   "o alarme sonoro de ré está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?":
   "o alarme sonoro de ré, acionado automaticamente ao engatar a ré, está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?",
   "os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? ex.: operadores, motoristas, trabalhadores em altura, operadores de motosserra etc.":
@@ -996,7 +1036,7 @@ function recorrencia(hist, semanas){
     : `<div class="semdados">Nenhuma pergunta com OBS em mais de uma inspeção.</div>`;
 }
 function cabecalho(x){
-  return `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0,5) : ""} · ${esc(x.projeto)} · ${esc(x.executora)} · ${esc(x.atividade)} · ${esc(x.local)}${x.km ? " · km " + esc(x.km) : ""} · Inspetor: ${esc(x.inspetor)}${x.encarregado ? " · Encarregado: " + esc(x.encarregado) : ""}`;
+  return `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0,5) : ""} · ${esc(x.projeto)} · ${esc(x.executora)} · ${esc(x.atividade)} · ${esc(x.local)}${x.km ? " · km " + esc(x.km) + (x.sentido ? " (" + esc(x.sentido) + ")" : "") : ""} · Inspetor: ${esc(x.inspetor)}${x.encarregado ? " · Encarregado: " + esc(x.encarregado) : ""}`;
 }
 function cartaoInsp(x){
   const admin = papel() === "admin", meu = x.usuario_id === PERFIL.id && papel() === "inspetor";
@@ -1010,7 +1050,7 @@ function cartaoInsp(x){
     <div class="acts">
       ${desv.length ? `<button class="btn sec sm" type="button" data-verdesv="${esc(x.id)}">Ver OBS (${ab} em aberto)</button>` : ""}
       ${x.pdf_path ? `<button class="btn sec sm" type="button" data-pdf="${esc(x.pdf_path)}">PDF</button>` : ""}
-      ${x.tipo === "LV" && !x.importada ? `<button class="btn sec sm" type="button" data-word="${esc(x.id)}">Word</button>` : ""}
+      ${(x.tipo === "LV" || x.tipo === "IA") && !x.importada ? `<button class="btn sec sm" type="button" data-word="${esc(x.id)}">Word</button>` : ""}
       ${x.lat != null ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.lat},${x.lon}">Mapa</a>` : ""}
       ${x.tipo === "LV" && !x.importada && (admin || papel() === "inspetor") && !simulando() ? `<a class="btn sec sm" href="lv.html?reinspecao=${encodeURIComponent(x.id)}" title="Nova LVI no mesmo local, com as respostas desta como rascunho e as OBS em aberto para verificar">🔁 Reinspecionar</a>` : ""}
       ${(admin || meu) && !x.importada ? `<a class="btn sec sm" href="${x.tipo === "IA" ? "avulso.html" : "lv.html"}?editar=${encodeURIComponent(x.id)}">Editar</a>` : ""}
@@ -1026,7 +1066,7 @@ function cartaoNC(x){
   const verif = (TRAT?.get?.(x.id) || []).filter((t) => t.tipo === "verificacao").slice(-1)[0];
   return `<div class="item${x.tipo === "CI" ? " ci" : x.tipo === "RA" ? " ra" : ""}">
     <div class="l1"><span class="cod">${esc(x.codigo)}</span><span class="tag ${x.tipo}">${x.tipo === "RA" ? "Registro de ação" : x.tipo}</span>${x.reincidente_de ? `<span class="tag venc">Reincidente</span>` : ""}${verif ? `<span class="tag ver">🔎 Verificada em campo ${dataBR(String(verif.criado_em).slice(0, 10))}: ${esc({ regularizada: "regularizada", persiste: "persiste", parcial: "parcial" }[verif.situacao] || "")}</span>` : ""}${x.gravidade ? `<span class="tag ${esc(x.gravidade)}">${esc(x.gravidade)}</span>` : ""}${prazo}<span class="tag ${esc(x.status)}">${esc(x.status)}</span></div>
-    <div class="meta">${cabecalho(x)}</div>
+    <div class="meta">${PERTO && x._dist != null ? `<b>📍 a ${Math.round(x._dist)} m</b> · ` : ""}${cabecalho(x)}</div>
     <div class="perg">${x.tipo_inspecao === "IA" ? `Registro avulso · ${esc(x.grupo)}` : `${esc(x.item)} · ${esc(x.grupo)} — ${esc(x.pergunta)}`}</div>
     <div class="txt"><b>Descrição</b>${esc(x.descricao)}</div>
     ${x.tipo === "NC" ? `<div class="txt"><b>${x.tipo_inspecao === "IA" ? "Recomendação de correção" : "Sugestão de correção"}</b>${esc(x.sugestao)}</div>` : `<div class="txt"><b>Ações corretivas</b>${esc(x.acoes)}</div>`}
@@ -1270,7 +1310,7 @@ $("#loteBaixar").addEventListener("click", async () => {
       b.textContent = `Preparando ${++i} de ${sel.length}…`;
       if (x.pdf_path) { const d = await sb.storage.from(BUCKET).download(x.pdf_path); if (d.error) falhas.push(x.codigo + " (PDF)"); else z.file(nomeArq(x.codigo) + ".pdf", d.data); }
       else falhas.push(x.codigo + " (sem PDF)");
-      if (comWord && x.tipo === "LV" && !x.importada) { try { z.file(nomeArq(x.codigo) + ".docx", await wordDaLv(x.id)); } catch { falhas.push(x.codigo + " (Word)"); } }
+      if (comWord && (x.tipo === "LV" || x.tipo === "IA") && !x.importada) { try { z.file(nomeArq(x.codigo) + ".docx", await wordDaLv(x.id)); } catch { falhas.push(x.codigo + " (Word)"); } }
     }
     if (falhas.length) z.file("LEIA-ME.txt", "Não foi possível incluir:\r\n" + falhas.join("\r\n"));
     b.textContent = "Compactando…";
@@ -1336,7 +1376,14 @@ async function mapaInspecoes(lv){
   try { await carregarLeaflet(); } catch { $("#mapaInsp").innerHTML = `<div class="semdados" style="padding:20px">Mapa indisponível sem internet.</div>`; return; }
   if (!MAPA) {
     MAPA = L.map("mapaInsp", { scrollWheelZoom: false });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAPA);
+    const FUNDOS = window.Eixo ? Eixo.fundos(MAPA) : (L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAPA), null);
+    if (window.Eixo) {
+      const ex = Eixo.desenhar(MAPA, { peso: 3 });
+      const loc = L.layerGroup().addTo(MAPA);
+      L.control.layers(FUNDOS, { "Eixo da SP-123 e marcos de km": ex.grupo, "Locais cadastrados": loc }, { collapsed: true, position: "topright" }).addTo(MAPA);
+      sb.from("listas_formulario").select("nome,lat,lon,ativo,tipo").eq("tipo", "ponto").then(({ data }) => Eixo.locais(MAPA, (data || []).filter((x) => x.ativo), loc));
+      ex.grupo.eachLayer((l) => l.bringToBack && l.bringToBack());
+    }
     CAMADA = L.layerGroup().addTo(MAPA);
   }
   CAMADA.clearLayers();
@@ -1346,10 +1393,10 @@ async function mapaInspecoes(lv){
     const ab = DADOS.nc.filter((n) => n.lv_id === x.id && aberto(n)).length;
     const pct = x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%";
     CAMADA.addLayer(L.circleMarker([x.lat, x.lon], { radius: 8, color: "#fff", weight: 2, fillColor: cor(x), fillOpacity: .92 })
-      .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""} · ${esc(x.local || "")}${x.km ? " · km " + esc(x.km) : ""}<br>${esc(x.atividade || "")} · ${esc(x.inspetor || "")}<br>${x.tipo === "IA" ? `${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}` : `Conformidade ${pct} · NC ${x.qtd_nc}`} · ${ab} OBS em aberto</div>`));
+      .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""} · ${esc(x.local || "")}${x.km ? " · km " + esc(x.km) + (x.sentido ? " (" + esc(x.sentido) + ")" : "") : ""}<br>${esc(x.atividade || "")} · ${esc(x.inspetor || "")}<br>${x.tipo === "IA" ? `${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}` : `Conformidade ${pct} · NC ${x.qtd_nc}`} · ${ab} OBS em aberto</div>`));
     lim.push([x.lat, x.lon]);
   }
-  if (lim.length) MAPA.fitBounds(lim, { padding: [30, 30], maxZoom: 15 }); else MAPA.setView([-23.55, -46.63], 9);
+  if (lim.length) MAPA.fitBounds(lim, { padding: [30, 30], maxZoom: 15 }); else if (window.Eixo) MAPA.fitBounds(L.latLngBounds(Object.values(Eixo.SEGS).flat()), { padding: [20, 20] }); else MAPA.setView([-23.55, -46.63], 9);
   setTimeout(() => MAPA.invalidateSize(), 60);
 }
 async function urlAssinada(path){ const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 3600); if (error) throw error; return data.signedUrl; }
@@ -1383,7 +1430,7 @@ document.addEventListener("click", async (e) => {
     const paths = [...(x.fotos || []), ...(x.fotos_correcao || [])];
     const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
     if (error) { alert("Erro ao carregar fotos: " + error.message); bf.disabled = false; bf.textContent = "Ver fotos"; return; }
-    box.innerHTML = data.filter((d) => d.signedUrl).map((d, i) => `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener" title="${i < (x.fotos?.length || 0) ? "Foto da OBS" : "Foto da correção"}"><img src="${esc(d.signedUrl)}" alt=""></a>`).join("");
+    box.innerHTML = data.filter((d) => d.signedUrl).map((d, i) => /\.pdf$/i.test(d.path || paths[i] || "") ? `<a class="pdfa" href="${esc(d.signedUrl)}" target="_blank" rel="noopener">📎 Abrir PDF</a>` : `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener" title="${i < (x.fotos?.length || 0) ? "Foto da OBS" : "Foto da correção"}"><img src="${esc(d.signedUrl)}" alt=""></a>`).join("");
     bf.remove();
   }
 });
@@ -1552,14 +1599,14 @@ const num = (v) => v == null ? "" : String(v).replace(".", ",");
 const hora = (x) => x.hora ? String(x.hora).slice(0,5) : "";
 $("#csvDesv").addEventListener("click", () => baixarCsv(`OBS_SP-123_${hojeISO()}.csv`, csv(VIS.nc, [
   ["codigo","Código da OBS"],["origem","Origem",(x)=>x.tipo_inspecao === "IA" ? "Registro avulso" : "LV"],["tipo","Tipo"],["status","Situação"],["codigo_lv","Código da inspeção"],
-  ["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],
+  ["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["sentido","Sentido"],
   ["encarregado","Encarregado"],["inspetor","Inspetor"],["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["item","Item"],["grupo","Grupo / Tema"],
   ["pergunta","Pergunta"],["descricao","Descrição"],["sugestao","Sugestão / Recomendação de correção"],["acoes","Ações corretivas (CI)"],["gravidade","Criticidade"],
   ["prazo_dias","Prazo (dias)"],["prazo_limite","Prazo limite",(x)=>dataBR(x.prazo_limite)],["venc","Vencido",(x)=>vencida(x) ? "Sim" : ""],
   ["trat","Tratativas (histórico)",(x)=>(TRAT.get(x.id) || []).map((t) => `${dataHoraBR(t.criado_em)} · ${ROT_TRAT[t.tipo]} · ${t.usuario_nome || ""}: ${t.texto}${t.anexos?.length ? ` [${t.anexos.length} anexo(s)]` : ""}`).join(" || ")]])));
 $("#csvInsp").addEventListener("click", () => baixarCsv(`Inspecoes_SP-123_${hojeISO()}.csv`, csv(VIS.lv, [
   ["codigo","Código"],["tipo","Tipo",(x)=>x.tipo === "IA" ? "Registro avulso" : "LV"],["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],
-  ["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["encarregado","Encarregado"],["inspetor","Inspetor"],
+  ["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["sentido","Sentido"],["encarregado","Encarregado"],["inspetor","Inspetor"],
   ["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["qtd_c","C"],["qtd_ci","CI"],["qtd_nc","NC / apontamentos"],["qtd_na","NA"],
   ["conformidade","Conformidade (%)",(x)=>num(x.conformidade)],["obs","Observações gerais"]])));
 

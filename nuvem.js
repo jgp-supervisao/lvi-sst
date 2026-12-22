@@ -22,6 +22,7 @@
   let CFG = null;          // { sb, uid, teste }
   const rodando = {};      // tipo -> Promise (evita duas sincronizações ao mesmo tempo)
   const timers = {};
+  const avisar = (d) => { try { dispatchEvent(new CustomEvent("nuvem", { detail: d })); } catch {} };
 
   /* ---------- fotos no aparelho (IndexedDB "lvsst_fotos") ---------- */
   let dbP = null;
@@ -90,10 +91,14 @@
   }
   async function enviar(tipo, st, conhecido) {
     const ja = new Set(conhecido?.fotos || []), enviadas = [];
-    for (const f of fotosDe(tipo, st)) {
+    const todas = fotosDe(tipo, st), novas = todas.filter((f) => !ja.has(f)).length; let k = 0;
+    avisar({ tipo, id: st.id, fase: "enviando", texto: novas ? `foto 1 de ${novas}` : "" });
+    for (const f of todas) {
       if (ja.has(f)) { enviadas.push(f); continue; }
       const u = await fotoGet(f); if (!u) continue;
-      const { error } = await CFG.sb.storage.from(BUCKET).upload(`${pasta(st.id)}/${f}.jpg`, paraBlob(u), { upsert: true, contentType: "image/jpeg" });
+      avisar({ tipo, id: st.id, fase: "enviando", texto: `foto ${++k} de ${novas}` });
+      const pdfA = u.startsWith("data:application/pdf");
+      const { error } = await CFG.sb.storage.from(BUCKET).upload(`${pasta(st.id)}/${f}.${pdfA ? "pdf" : "jpg"}`, paraBlob(u), { upsert: true, contentType: pdfA ? "application/pdf" : "image/jpeg" });
       if (error) throw error;
       enviadas.push(f);
     }
@@ -112,13 +117,24 @@
     const fotos = [];
     for (const f of fotosDe(tipo, st)) {
       if (!(await fotoGet(f))) {
-        const d = await CFG.sb.storage.from(BUCKET).download(`${pasta(id)}/${f}.jpg`);
+        let d = await CFG.sb.storage.from(BUCKET).download(`${pasta(id)}/${f}.jpg`);
+        if (d.error) d = await CFG.sb.storage.from(BUCKET).download(`${pasta(id)}/${f}.pdf`);
         if (d.error) continue;
         await fotoPut(f, await paraDataUrl(d.data));
       }
       fotos.push(f);
     }
     return { st, fotos };
+  }
+
+  // tira a cópia local de um rascunho; o que está aberto na tela (atual) só sai pela tela inicial
+  function removerLocal(tipo, id, podeAtual) {
+    const k = chaves(tipo);
+    const lista = ls.get(k.lista) || [];
+    if (lista.some((x) => x.id === id)) { ls.set(k.lista, lista.filter((x) => x.id !== id)); return true; }
+    const at = ls.get(k.atual);
+    if (at && at.id === id && !at.final && podeAtual) { localStorage.removeItem(k.atual); return true; }
+    return false;
   }
 
   /* ---------- sincronização ----------
@@ -152,6 +168,12 @@
         if (velho(st)) continue;
         const ra = remoto.get(id);
         const la = st.alterado ? new Date(st.alterado).toISOString() : "";
+        // Rev. 9: estava no servidor e sumiu de lá (finalizado, enviado ou excluído em outro aparelho) e não foi
+        // alterado aqui depois disso: a cópia deste aparelho também sai, para não ser finalizada de novo.
+        if (!ra && conh[id] && la <= (conh[id].alt || "")) {
+          if (removerLocal(tipo, id, puxar)) { delete conh[id]; n.removidos = (n.removidos || 0) + 1; }
+          continue;
+        }
         if (!ra || la > ra) { conh[id] = await enviar(tipo, st, conh[id]); n.enviados++; }
         else if (!conh[id]) conh[id] = { alt: ra, fotos: fotosDe(tipo, st) };
       }
@@ -172,8 +194,9 @@
         }
       }
       ls.set(k.conhecidos, conh);
+      avisar({ tipo, fase: "ok" });
       return { ok: true, ...n };
-    })().catch((e) => { console.warn("rascunhos na nuvem:", e); return { ok: false, erro: e }; })
+    })().catch((e) => { console.warn("rascunhos na nuvem:", e); avisar({ tipo, fase: "erro" }); return { ok: false, erro: e }; })
       .finally(() => { rodando[tipo] = null; });
     return rodando[tipo];
   }
@@ -194,5 +217,11 @@
     addEventListener("online", () => { agendar("LV", 1000); agendar("IA", 1500); });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { sincronizar("LV", false); sincronizar("IA", false); } });
   }
-  window.Nuvem = { RASC_DIAS, iniciar, sincronizar, agendar, excluir, locais };
+  function situacao(tipo, st) {
+    if (!CFG || !CFG.uid || !st) return null;
+    const c = (ls.get(chaves(tipo).conhecidos) || {})[st.id];
+    const la = st.alterado ? new Date(st.alterado).toISOString() : "";
+    return c && la <= (c.alt || "") ? { ok: true, em: c.alt } : { ok: false };
+  }
+  window.Nuvem = { RASC_DIAS, iniciar, sincronizar, agendar, excluir, locais, situacao, vazio };
 })();

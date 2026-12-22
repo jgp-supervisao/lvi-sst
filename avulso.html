@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1d1f">
 <title>Inspeção Aberta · SP-123</title>
+<script src="prefs.js"></script>
 <style>
 :root{--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e3e6;--bg:#f4f4f6;--card:#fff;--c:#1b6e2d;--cbg:#e3f4e6;--nc:#c62828;--ncbg:#fde2e1;--na:#666;--nabg:#ececee;--ci:#8a5a00;--cibg:#fff1cc;--acc:#1e6fd0}
 *{box-sizing:border-box}
@@ -70,6 +71,13 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 .chip.obs{background:#fde2e1;color:#a11}.chip.ra{background:#e5ebff;color:#2f4ac0}
 .ap.ra{border-left-color:#3b5bdb !important}
 .tipoap{margin:6px 0 2px}
+
+/* Rev. 9: situação do rascunho na conta */
+.nfaixa{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:13px;border-bottom:1px solid;position:sticky;top:0;z-index:8}
+.nfaixa .sp{flex:1}.nfaixa b{font-weight:700}
+.nfaixa.ok{background:#e3f4e6;color:#1b6e2d;border-color:#c6e8cd}.nfaixa.pend{background:#fff4d6;color:#6b4e00;border-color:#efd99a}.nfaixa.env{background:#e8eefc;color:#2a46a8;border-color:#c9d6f6}
+.nfaixa button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:5px 9px;border:1px solid currentColor;background:#fff;color:inherit;cursor:pointer}
+.pdfph{display:flex;align-items:center;justify-content:center;background:#f1f1f4;text-align:center;font-size:12px;font-weight:700;color:#55555a}.pdfph small{font-weight:400;font-size:10px;word-break:break-all}
 </style>
 <style>
 .ap{background:var(--card);border-radius:10px;margin-bottom:10px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:3px solid var(--nc)}
@@ -90,7 +98,8 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>Registro avulso · SST</h1><span class="rev" title="Revisão do app">Rev. 8</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" onclick="try{gravarLocal()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>Registro avulso · SST</h1><span class="rev" title="Revisão do app">Rev. 9</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<div class="nfaixa" id="nFaixa" hidden></div>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <main id="app">
   <div class="banner" id="concl" hidden></div>
@@ -121,6 +130,7 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
     </div>
     <label class="f">Inspetor <span class="req">*</span><input id="h_inspetor" autocomplete="name"></label>
     <div class="gps"><button class="btn sec sm" id="btnGps" type="button">📍 Capturar GPS</button><span id="gpsTxt">Sem coordenada</span></div>
+    <div class="hint" id="obsPerto" hidden></div>
   </section>
   <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);margin:16px 0 8px">Apontamentos</h2>
   <div id="aps"></div>
@@ -151,6 +161,9 @@ footer.bar .st{flex:1;font-size:12px;color:var(--mut)}footer.bar .st b{font-size
   </form>
 </div>
 <script src="nuvem.js"></script>
+<script src="eixo.js"></script>
+<script src="kmpicker.js"></script>
+<script src="word.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>/** @license
@@ -554,7 +567,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 "use strict";
-const MODEL = {"modelo": "LVI-SET-002", "grupos": [["Fator Pessoal e Comportamental", ["Os trabalhadores adotam posicionamento seguro, fora do raio de ação e dos pontos cegos das máquinas e, na pista, de frente para o tráfego?", "Questionados, os trabalhadores sabem apontar os riscos presentes em seu entorno (máquinas, tráfego, desníveis, condições inseguras)?", "Os trabalhadores respeitam os isolamentos, sinalizações e limites das áreas de risco?", "Os trabalhadores seguem as orientações de segurança da APR e adotam práticas seguras durante a execução das atividades?", "Os trabalhadores conhecem e exercem o direito de recusa quando identificam risco grave e iminente?", "Os trabalhadores, inclusive motoristas de terceiros, portam crachá válido?", "Outros?"]], ["Planejamento e Gestão de Segurança", ["A APR foi realizada antes do início da atividade, contempla os riscos envolvidos na execução dos trabalhos no dia, foi apresentada aos trabalhadores e está devidamente assinada?", "Os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? Ex.: Operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.", "As atividades são organizadas de forma a garantir o posicionamento seguro dos trabalhadores, mantendo-os afastados de zonas de risco, movimentação de máquinas, veículos e cargas?", "Outros?"]], ["Sinalização Viária", ["O projeto de sinalização (ou projeto-tipo aplicável) está disponível na frente e a sinalização implantada o atende?", "Os dispositivos de sinalização estão íntegros e posicionados, com inspeção registrada (inclusive após a chuva e nos fins de semana)?", "Há caminhos seguros e sinalizados para os trabalhadores?", "Os desníveis laterais e os degraus na pista estão isolados e sinalizados com placas de advertência?", "Nas frentes com horário estendido, a sinalização luminosa noturna está instalada e em funcionamento?", "O homem-bandeira/sinaleiro permanece fora da faixa de rolamento e dispõe de rádio para o sistema \"Pare e Siga\"?", "As travessias de máquinas na pista são realizadas sob orientação de sinaleiro, em local com visibilidade adequada?", "As travessias de pedestres e ciclistas da comunidade estão delimitadas (largura mínima de 1,2 m) e sinalizadas?", "Os acessos às propriedades lindeiras estão sinalizados e desobstruídos?", "As entradas e saídas de veículos das frentes estão sinalizadas e livres de lama ou material solto?", "Outros?"]], ["Sinalização frente de trabalho", ["A sinalização de segurança no ambiente de trabalho está adequada e conservada?", "Outros?"]], ["EPI e EPC", ["Os EPIs estão disponíveis em quantidade adequada, incluindo reposição quando necessária?", "Os EPIs são compatíveis com o risco da tarefa (ex.: luva térmica para massa asfáltica, colete/vestimenta refletiva, respirador com filtro para tintas e solventes)?", "Os trabalhadores utilizam corretamente os EPIs definidos para a atividade, em bom estado?", "Outros?"]], ["Instalações elétricas e utilidades", ["As instalações elétricas provisórias, incluindo geradores, cabos e extensões, estão em condições seguras e possuem dispositivos de proteção adequados, incluindo DR quando aplicável?", "Os serviços elétricos são executados por profissional autorizado (NR-10)?", "Os quadros elétricos estão protegidos e com acesso controlado?", "Outros?"]], ["Infraestrutura", ["A frente dispõe de sanitário, água potável e local para refeição compatíveis com o número de trabalhadores?", "As instalações de apoio estão limpas e conservadas, e dispõem dos materiais necessários para higiene e uso?", "Outros?"]], ["Atividades Críticas", ["No trabalho em altura, há PT emitida e proteção contra quedas instalada (guarda-corpo ou linha de vida/ancoragem)?", "Nos trabalhos a quente, são realizadas as avaliações de risco e adotadas medidas de prevenção e combate a incêndio, incluindo extintor adequado e observador, quando necessário?", "As atividades em espaços confinados possuem PET, vigia, avaliação e monitoramento da atmosfera e medidas de emergência?", "As operações de içamento de cargas contam com planejamento, equipamentos adequados e operadores habilitados e autorizados?", "As escavações com profundidade superior a 1,25 m possuem taludes ou escoramentos, conforme o projeto técnico, com liberação por profissional habilitado e medidas de controle das demais interferências existentes?", "Outros?"]], ["Emergência e primeiros socorros", ["Os trabalhadores conhecem os procedimentos e os meios de acionamento em situações de emergência (contatos de emergência e hospital de referência)?", "Há, à frente, um kit de primeiros socorros, um extintor acessível e uma pessoa treinada para o primeiro atendimento?", "Há kit de emergência ambiental (contenção de vazamentos) compatível com os produtos utilizados, e os trabalhadores conhecem o procedimento de atendimento a emergências ambientais, inclusive os cuidados para não se expor ao produto (ex.: inflamáveis)?", "Outros?"]], ["Máquinas e Equipamentos", ["O checklist pré-operacional diário está preenchido para máquinas e veículos, inclusive os de terceiros (fretistas)?", "O alarme sonoro de ré, acionado automaticamente ao engatar a ré, está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?", "As manobras de ré e as operações de carga e descarga de veículos e equipamentos são orientadas por sinaleiro, quando necessário, e realizadas sem pessoas na zona de manobra?", "A circulação de máquinas (rolos, minicarregadeira, pá carregadeira) está separada dos trabalhadores a pé, com área de manobra delimitada?", "As máquinas e veículos estão em condições seguras de operação (sem avarias aparentes, vazamentos ou pneus desgastados)?", "As avarias registradas no checklist são corrigidas em prazo compatível com a gravidade?", "Os veículos, máquinas e equipamentos, próprios e de terceiros, estão cadastrados e liberados pela Segurança do Trabalho, com documentação vigente (ex.: CRLV), e as restrições apontadas na liberação foram corrigidas no prazo?", "Os equipamentos são utilizados conforme sua finalidade, respeitando as distâncias em relação a redes elétricas e outras interferências?", "O abastecimento é realizado de forma segura e com equipamento adequado?", "Outros?"]], ["Produtos Químicos", ["As FDS/FISPQ dos produtos utilizados estão disponíveis nos locais de armazenamento e uso?", "Os produtos químicos estão identificados e armazenados adequadamente na frente de trabalho?", "Os trabalhadores que manipulam produtos químicos e combustíveis estão autorizados e capacitados?", "Outros?"]], ["Gestão de Terceiros", ["Os motoristas (fretistas) e demais terceiros estão cadastrados e autorizados?", "As máquinas e os veículos terceirizados estão cadastrados e autorizados?", "Outros?"]]], "projetos": [{"id": "L1", "nome": "SP-123 · Lote 1"}, {"id": "L2", "nome": "SP-123 · Lote 2"}], "executoras": ["Compec Galasso"], "atividades": ["Pavimentação", "Terraplenagem", "Obras de Arte Especiais", "Supressão vegetal"], "pontos": [{"nome": "Rotatória km 25", "lote": "L1", "lat": -22.866888, "lon": -45.596544}, {"nome": "Canteiro de Obras Lote 1", "lote": "L1", "lat": -22.969044, "lon": -45.642096}, {"nome": "Canteiro de Obras Lote 2", "lote": "L2", "lat": -22.861877, "lon": -45.605585}], "responsaveis": ["Rafael Oliveira (TST)", "Sílvia Pereira"], "gravidade": {"3.5": "Crítica", "3.6": "Crítica", "8.1": "Crítica", "8.3": "Crítica", "8.4": "Crítica", "8.5": "Crítica", "10.3": "Crítica", "10.8": "Crítica", "1.1": "Alta", "1.3": "Alta", "1.4": "Alta", "2.1": "Alta", "2.2": "Alta", "3.2": "Alta", "3.4": "Alta", "3.7": "Alta", "3.8": "Alta", "6.1": "Alta", "6.2": "Alta", "8.2": "Alta", "9.2": "Alta", "10.2": "Alta", "10.4": "Alta", "10.5": "Alta", "1.6": "Baixa", "4.1": "Baixa", "7.2": "Baixa", "11.1": "Baixa", "1.2": "Média", "1.5": "Média", "3.1": "Média", "3.3": "Média", "3.9": "Média", "3.10": "Média", "5.1": "Média", "5.2": "Média", "5.3": "Média", "6.3": "Média", "7.1": "Média", "9.1": "Média", "10.1": "Média", "10.6": "Média", "10.7": "Média", "10.9": "Média", "11.2": "Média", "11.3": "Média", "12.1": "Média", "12.2": "Média"}, "prazo_padrao": {"Crítica": 0, "Alta": 2, "Média": 5, "Baixa": 10}};
+const MODEL = {"modelo": "LVI-SET-003", "grupos": [["Fator Pessoal e Comportamental", ["Os trabalhadores adotam posicionamento seguro, fora do raio de ação e dos pontos cegos das máquinas e, na pista, de frente para o tráfego?", "Questionados, os trabalhadores sabem apontar os riscos presentes em seu entorno (máquinas, tráfego, desníveis, condições inseguras)?", "Os trabalhadores respeitam os isolamentos, sinalizações e limites das áreas de risco?", "Os trabalhadores seguem as orientações de segurança da APR e adotam práticas seguras durante a execução das atividades?", "Os trabalhadores conhecem e exercem o direito de recusa quando identificam risco grave e iminente?", "Os trabalhadores, inclusive motoristas de terceiros, portam crachá válido?"]], ["Planejamento e Gestão de Segurança", ["A APR foi realizada antes do início da atividade, contempla os riscos envolvidos na execução dos trabalhos no dia, foi apresentada aos trabalhadores e está devidamente assinada?", "Os trabalhadores estão capacitados, autorizados e recebem supervisão adequada para as atividades que executam? Ex.: Operadores de máquinas e equipamentos, motoristas, trabalhadores em altura, eletricistas e sinaleiros.", "As atividades são organizadas de forma a garantir o posicionamento seguro dos trabalhadores, mantendo-os afastados de zonas de risco, movimentação de máquinas, veículos e cargas?"]], ["Sinalização Viária", ["O projeto de sinalização (ou projeto-tipo aplicável) está disponível na frente e a sinalização implantada o atende?", "Os dispositivos de sinalização estão íntegros e posicionados, com inspeção registrada (inclusive após a chuva e nos fins de semana)?", "Há caminhos seguros e sinalizados para os trabalhadores?", "Os desníveis laterais e os degraus na pista estão isolados e sinalizados com placas de advertência?", "Nas frentes com horário estendido, a sinalização luminosa noturna está instalada e em funcionamento?", "O homem-bandeira/sinaleiro permanece fora da faixa de rolamento e dispõe de rádio para o sistema \"Pare e Siga\"?", "As travessias de máquinas na pista são realizadas sob orientação de sinaleiro, em local com visibilidade adequada?", "As travessias de pedestres e ciclistas da comunidade estão delimitadas (largura mínima de 1,2 m) e sinalizadas?", "Os acessos às propriedades lindeiras estão sinalizados e desobstruídos?", "As entradas e saídas de veículos das frentes estão sinalizadas e livres de lama ou material solto?"]], ["Sinalização frente de trabalho", ["A sinalização de segurança no ambiente de trabalho está adequada e conservada?"]], ["EPI e EPC", ["Os EPIs estão disponíveis em quantidade adequada, incluindo reposição quando necessária?", "Os EPIs são compatíveis com o risco da tarefa (ex.: luva térmica para massa asfáltica, colete/vestimenta refletiva, respirador com filtro para tintas e solventes)?", "Os trabalhadores utilizam corretamente os EPIs definidos para a atividade, em bom estado?"]], ["Instalações elétricas e utilidades", ["As instalações elétricas provisórias, incluindo geradores, cabos e extensões, estão em condições seguras e possuem dispositivos de proteção adequados, incluindo DR quando aplicável?", "Os serviços elétricos são executados por profissional autorizado (NR-10)?", "Os quadros elétricos estão protegidos e com acesso controlado?"]], ["Infraestrutura", ["A frente dispõe de sanitário, água potável e local para refeição compatíveis com o número de trabalhadores?", "As instalações de apoio estão limpas e conservadas, e dispõem dos materiais necessários para higiene e uso?"]], ["Atividades Críticas", ["No trabalho em altura, há PT emitida e proteção contra quedas instalada (guarda-corpo ou linha de vida/ancoragem)?", "Nos trabalhos a quente, são realizadas as avaliações de risco e adotadas medidas de prevenção e combate a incêndio, incluindo extintor adequado e observador, quando necessário?", "As atividades em espaços confinados possuem PET, vigia, avaliação e monitoramento da atmosfera e medidas de emergência?", "As operações de içamento de cargas contam com planejamento, equipamentos adequados e operadores habilitados e autorizados?", "As escavações com profundidade superior a 1,25 m possuem taludes ou escoramentos, conforme o projeto técnico, com liberação por profissional habilitado e medidas de controle das demais interferências existentes?"]], ["Emergência e primeiros socorros", ["Os trabalhadores conhecem os procedimentos e os meios de acionamento em situações de emergência (contatos de emergência e hospital de referência)?", "Há, à frente, um kit de primeiros socorros, um extintor acessível e uma pessoa treinada para o primeiro atendimento?", "Há kit de emergência ambiental (contenção de vazamentos) compatível com os produtos utilizados, e os trabalhadores conhecem o procedimento de atendimento a emergências ambientais, inclusive os cuidados para não se expor ao produto (ex.: inflamáveis)?"]], ["Máquinas e Equipamentos", ["O checklist pré-operacional diário está preenchido para máquinas e veículos, inclusive os de terceiros (fretistas)?", "O alarme sonoro de ré, acionado automaticamente ao engatar a ré, está funcionando em todas as máquinas e veículos (caminhões basculantes, rolos, pás carregadeiras etc.)?", "As manobras de ré e as operações de carga e descarga de veículos e equipamentos são orientadas por sinaleiro, quando necessário, e realizadas sem pessoas na zona de manobra?", "A circulação de máquinas (rolos, minicarregadeira, pá carregadeira) está separada dos trabalhadores a pé, com área de manobra delimitada?", "As máquinas e veículos estão em condições seguras de operação (sem avarias aparentes, vazamentos ou pneus desgastados)?", "As avarias registradas no checklist são corrigidas em prazo compatível com a gravidade?", "Os veículos, máquinas e equipamentos, próprios e de terceiros, estão cadastrados e liberados pela Segurança do Trabalho, com documentação vigente (ex.: CRLV), e as restrições apontadas na liberação foram corrigidas no prazo?", "Os equipamentos são utilizados conforme sua finalidade, respeitando as distâncias em relação a redes elétricas e outras interferências?", "O abastecimento é realizado de forma segura e com equipamento adequado?"]], ["Produtos Químicos", ["As FDS/FISPQ dos produtos utilizados estão disponíveis nos locais de armazenamento e uso?", "Os produtos químicos estão identificados e armazenados adequadamente na frente de trabalho?", "Os trabalhadores que manipulam produtos químicos e combustíveis estão autorizados e capacitados?"]], ["Gestão de Terceiros", ["Os motoristas (fretistas) e demais terceiros estão cadastrados e autorizados?", "Os terceiros (fretistas e prestadores de serviço) receberam a integração de segurança e cumprem as regras da obra na frente de trabalho (rotas e velocidade de circulação, sinalização, EPI e orientações do encarregado)?"]]], "projetos": [{"id": "L1", "nome": "SP-123 · Lote 1"}, {"id": "L2", "nome": "SP-123 · Lote 2"}], "executoras": ["Compec Galasso"], "atividades": ["Pavimentação", "Terraplenagem", "Obras de Arte Especiais", "Supressão vegetal"], "pontos": [{"nome": "Rotatória km 25", "lote": "L1", "lat": -22.866888, "lon": -45.596544}, {"nome": "Canteiro de Obras Lote 1", "lote": "L1", "lat": -22.969044, "lon": -45.642096}, {"nome": "Canteiro de Obras Lote 2", "lote": "L2", "lat": -22.861877, "lon": -45.605585}], "responsaveis": ["Rafael Oliveira (TST)", "Sílvia Pereira"], "gravidade": {"3.5": "Crítica", "3.6": "Crítica", "8.1": "Crítica", "8.3": "Crítica", "8.4": "Crítica", "8.5": "Crítica", "10.3": "Crítica", "10.8": "Crítica", "1.1": "Alta", "1.3": "Alta", "1.4": "Alta", "2.1": "Alta", "2.2": "Alta", "3.2": "Alta", "3.4": "Alta", "3.7": "Alta", "3.8": "Alta", "6.1": "Alta", "6.2": "Alta", "8.2": "Alta", "9.2": "Alta", "10.2": "Alta", "10.4": "Alta", "10.5": "Alta", "1.6": "Baixa", "4.1": "Baixa", "7.2": "Baixa", "11.1": "Baixa", "1.2": "Média", "1.5": "Média", "3.1": "Média", "3.3": "Média", "3.9": "Média", "3.10": "Média", "5.1": "Média", "5.2": "Média", "5.3": "Média", "6.3": "Média", "7.1": "Média", "9.1": "Média", "10.1": "Média", "10.6": "Média", "10.7": "Média", "10.9": "Média", "11.2": "Média", "11.3": "Média", "12.1": "Média", "12.2": "Média"}, "prazo_padrao": {"Crítica": 0, "Alta": 2, "Média": 5, "Baixa": 10}};
 // Chaves próprias: no Android, arquivos abertos do aparelho podem compartilhar o mesmo armazenamento.
 // Modo teste (ligado na tela de início): dados à parte, código #T001…, apagável depois.
 const MODO_TESTE = (() => { try { return localStorage.getItem("lvsst_modo_teste") === "1"; } catch { return false; } })();
@@ -582,7 +595,7 @@ const ls = {
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 // Rev. 8: cada gravação do rascunho atual ou da lista também vai para a conta do usuário (servidor), alguns segundos depois
-{ const _set = ls.set; ls.set = function (k, v) { const r = _set.call(ls, k, v); if ((k === STORE_KEY || k === DRAFTS_KEY) && window.Nuvem) Nuvem.agendar("IA"); return r; }; }
+{ const _set = ls.set; ls.set = function (k, v) { const r = _set.call(ls, k, v); if ((k === STORE_KEY || k === DRAFTS_KEY) && window.Nuvem) Nuvem.agendar("IA"); if (k === STORE_KEY) setTimeout(() => { try { atualizarFaixa(); } catch {} }, 0); return r; }; }
 // Fotos ficam no IndexedDB (o localStorage não comporta imagens); se falhar, ficam só na memória.
 const memFotos = new Map();
 let dbp = null;
@@ -622,7 +635,7 @@ function hojeISO(){ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTim
 function agoraHM(){ return new Date().toTimeString().slice(0,5); }
 function novoEstado(){
   const prev = ls.get(STORE_KEY);
-  return {
+  return { prazoRegra: "uteis",
     id: "ia-" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     h: { projeto: "", executora: "", atividade: "", atividade_outra: "", ponto: "", ponto_outro: "", km: "", resp: "", data: hojeISO(), hora: agoraHM(), inspetor: ls.get("lvsst_inspetor") || "", lat: null, lon: null, obs: "" },
     a: [],
@@ -675,16 +688,72 @@ function formatarKm(v){
   if (d.length <= 3) return d;
   return d.slice(0, -3).padStart(3, "0") + "+" + d.slice(-3);
 }
+// Rev. 9 (v3): impressão digital do conteúdo enviado, para só acusar "alterações não enviadas" quando algo mudou de fato
+function digitalIA(){ const t = JSON.stringify({ h: S.h, a: S.a }); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return String(x >>> 0); }
+function gravarLocal(){ try { ls.set(STORE_KEY, S); } catch {} }   // só guarda no aparelho (ao sair da tela), sem marcar alteração
 function salvar(){
   // Grava na hora: o celular pode fechar a página a qualquer momento.
-  if (S.final && (S.final.sync?.ok || !S.final.sync?.alterada)) S.final.sync = { ok: false, alterada: true, erro: "há alterações depois do envio" };
-  if (!S.final) S.alterado = new Date().toISOString();
+  let igual = false;
+  if (S.final) {
+    const env = S.final.sync?.dig || S.final.dig;
+    if (env && env === digitalIA()) { igual = true; if (!S.final.sync?.ok) S.final.sync = { ok: true, em: S.final.sync?.em || S.final.enviadoEm || new Date().toISOString(), dig: env }; }
+    else if (S.final.sync?.ok || !S.final.sync?.alterada) S.final.sync = { ok: false, alterada: true, erro: "há alterações depois do envio" };
+  }
+  if (!igual) S.alterado = new Date().toISOString();   // Rev. 9: também depois de finalizado, para marcar revisão do documento
   const ok = ls.set(STORE_KEY, S);
   $("#saved").textContent = ok ? "salvo " + agoraHM() : "não salvo";
   atualizarBarra(); mostrarSituacao();
 }
 function dataBR(iso){ if (!iso) return ""; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
-function somaDias(iso, dias){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + Number(dias)); return d.toISOString().slice(0,10); }
+// Rev. 9: data de emissão (1ª finalização) e revisão do documento. O prazo das OBS conta a partir da emissão inicial.
+/* ---------- Rev. 9: faixa "salvo na sua conta / só neste aparelho" ---------- */
+let NF_ENV = null;
+function atualizarFaixa(){
+  const f = $("#nFaixa"); if (!f) return;
+  if (!window.Nuvem || !PERFIL?.id || S.final || Nuvem.vazio("IA", S)) { f.hidden = true; return; }
+  f.hidden = false;
+  const hm = (iso) => { try { return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
+  if (NF_ENV) { f.className = "nfaixa env"; f.innerHTML = `🔄 <span class="sp"><b>Enviando à sua conta…</b> ${esc(NF_ENV)}</span>`; return; }
+  if (!navigator.onLine) { f.className = "nfaixa pend"; f.innerHTML = `⏳ <span class="sp"><b>Só neste aparelho</b> · sem internet. Abra o app com sinal para enviar.</span>`; return; }
+  const sit = Nuvem.situacao("IA", S) || { ok: false };
+  if (sit.ok) { f.className = "nfaixa ok"; f.innerHTML = `✅ <span class="sp"><b>Salvo na sua conta</b> às ${hm(sit.em)} · aparece em qualquer aparelho</span>`; return; }
+  f.className = "nfaixa pend"; f.innerHTML = `⏳ <span class="sp"><b>Alterações não enviadas</b> à sua conta</span><button type="button" id="nfEnviar">Enviar agora</button>`;
+  $("#nfEnviar").onclick = () => { NF_ENV = ""; atualizarFaixa(); Nuvem.sincronizar("IA", false).finally(() => { NF_ENV = null; atualizarFaixa(); }); };
+}
+addEventListener("nuvem", (e) => { const d = e.detail || {}; if (d.tipo !== "IA") return; NF_ENV = d.fase === "enviando" ? (d.texto || "") : null; atualizarFaixa(); });
+addEventListener("online", atualizarFaixa); addEventListener("offline", atualizarFaixa);
+setInterval(atualizarFaixa, 10000);
+// Rev. 9: no iPhone e no computador um único botão de foto (o menu do aparelho já oferece câmera); no Android a câmera continua separada
+const ANDROID = /Android/i.test(navigator.userAgent);
+// Rev. 9: anexos em PDF (até 8 MB) guardados como data URL com o nome do arquivo
+const ehPdf = (u) => typeof u === "string" && u.startsWith("data:application/pdf");
+const nomeAnexo = (u) => { const m = /;name=([^;,]+)/.exec(u || ""); try { return m ? decodeURIComponent(m[1]) : "documento.pdf"; } catch { return "documento.pdf"; } };
+function lerPdf(file){ return new Promise((res, rej) => { if (file.size > 8 * 1024 * 1024) { rej(new Error("grande")); return; }
+  const r = new FileReader(); r.onload = () => res(String(r.result).replace("data:application/pdf;", "data:application/pdf;name=" + encodeURIComponent(file.name) + ";")); r.onerror = rej; r.readAsDataURL(file); }); }
+const thumbHtml = (id, url) => ehPdf(url)
+  ? `<div class="ph pdfph" title="${esc(nomeAnexo(url))}"><span>📎 PDF<br><small>${esc(nomeAnexo(url).slice(0, 22))}</small></span><button type="button" data-del="${id}" aria-label="Remover anexo">×</button></div>`
+  : `<div class="ph"><img alt="" src="${url || ""}"><button type="button" data-del="${id}" aria-label="Remover foto">×</button></div>`;
+
+let JA_ENVIADO = null;   // Rev. 9: registro já existente no banco com este id
+function emissaoISO(){ return S.final?.emitida || hojeISO(); }
+function infoRevisao(){ const f = S.final || {}; const rev = f.rev || 0;
+  return { emi: dataBR(emissaoISO()), rev, txt: rev ? `Rev. ${rev} · corrigida em ${dataBR(f.revisada || hojeISO())}` : "Rev. 0 · emissão inicial" }; }
+/* Rev. 9 (v3c): prazo em dias úteis (seg–sex, sem feriados nacionais, Carnaval e Corpus Christi). Só registros novos (S.prazoRegra = "uteis"). */
+function pascoaISO(a){ const b = Math.floor(a/100), c = a%100, d = Math.floor(b/4), e = b%4, f = Math.floor((b+8)/25), g = Math.floor((b-f+1)/3), A = a%19,
+  h = (19*A+b-d-g+15)%30, i = Math.floor(c/4), k = c%4, l = (32+2*e+2*i-h-k)%7, m = Math.floor((A+11*h+22*l)/451), mes = Math.floor((h+l-7*m+114)/31), dia = ((h+l-7*m+114)%31)+1;
+  return new Date(Date.UTC(a, mes-1, dia)); }
+function diaNaoUtil(dt){ const w = dt.getUTCDay(); if (w === 0 || w === 6) return true;
+  const md = String(dt.getUTCMonth()+1).padStart(2,"0") + "-" + String(dt.getUTCDate()).padStart(2,"0");
+  if (["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"].includes(md)) return true;
+  const p = pascoaISO(dt.getUTCFullYear()).getTime(), dd = Math.round((dt.getTime() - p) / 864e5);
+  return [-48, -47, -2, 60].includes(dd); }
+function prazoUteis(){ return (typeof S !== "undefined" && S && S.prazoRegra === "uteis"); }
+function somaDias(iso, dias){
+  dias = Number(dias); const d = new Date(iso + "T00:00:00Z");
+  if (!prazoUteis()) { d.setUTCDate(d.getUTCDate() + dias); return d.toISOString().slice(0,10); }
+  let k = 0; while (k < dias) { d.setUTCDate(d.getUTCDate() + 1); if (!diaNaoUtil(d)) k++; }
+  return d.toISOString().slice(0,10); }
+function rotDias(n){ n = Number(n); const u = prazoUteis(); return `${n} dia${n === 1 ? "" : "s"}${u ? (n === 1 ? " útil" : " úteis") : ""}`; }
 function temaDe(a){ return a.tema === "Outros" ? (a.tema_outro || "").trim() : a.tema; }
 /* Rev7: com recomendação de correção o apontamento é OBS (segue para a executora);
    sem recomendação é um registro de ação em campo (nasce encerrado, não gera pendência). */
@@ -717,11 +786,13 @@ function montarCabecalho(){
   $("#h_ponto").addEventListener("change", (e) => {
     S.h.ponto = e.target.value; toggleOutros();
     const p = MODEL.pontos.find((x) => x.nome === S.h.ponto);
+    if (window.KmPicker) KmPicker.aoEscolherLocal(S.h.ponto);
     if (p && S.h.lat == null) { S.h.lat = p.lat; S.h.lon = p.lon; S.h.gpsFonte = "ponto"; mostrarGps(); }
     salvar();
   });
   $("#btnGps").addEventListener("click", capturarGps);
   toggleOutros(); mostrarGps();
+  window.KmPicker && KmPicker.montar();
 }
 function montarPontos(){
   const pts = MODEL.pontos.filter((p) => !p.lote || p.lote === S.h.projeto);
@@ -732,7 +803,7 @@ function montarPontos(){
 function aplicarListas(rows){
   if (!Array.isArray(rows) || !rows.length) return false;
   const at = rows.filter((r) => r.ativo && r.tipo === "atividade").map((r) => r.nome);
-  const pt = rows.filter((r) => r.ativo && r.tipo === "ponto").map((r) => ({ nome: r.nome, lote: r.projeto || "", lat: r.lat, lon: r.lon }));
+  const pt = rows.filter((r) => r.ativo && r.tipo === "ponto").map((r) => ({ nome: r.nome, lote: r.projeto || "", lat: r.lat, lon: r.lon, km: r.km || "", sentido: r.sentido || "", tipo_local: r.tipo_local || "" }));
   const rp = rows.filter((r) => r.ativo && r.tipo === "responsavel").map((r) => r.nome);
   MODEL.atividades = at; MODEL.pontos = pt; MODEL.responsaveis = rp;
   return true;
@@ -747,10 +818,10 @@ function montarListas(){
 async function carregarListas(){
   if (!sb) return;
   try {
-    const { data, error } = await sb.from("listas_formulario").select("tipo,nome,projeto,lat,lon,ativo").order("nome");
+    const { data, error } = await sb.from("listas_formulario").select("tipo,nome,projeto,lat,lon,ativo,km,sentido,tipo_local").order("nome");
     if (error || !data?.length) return;
     ls.set("lvsst_listas", data);
-    if (aplicarListas(data)) montarListas();
+    if (aplicarListas(data)) { montarListas(); window.KmPicker && KmPicker.recarregarLocais(); }
   } catch {}
 }
 // Encarregado / Responsável: lista completa (cadastrada no menu Admin) + "Outro" para digitar
@@ -780,11 +851,26 @@ function mostrarGps(){
     ? `${S.h.lat.toFixed(6)}, ${S.h.lon.toFixed(6)}${S.h.gpsFonte === "ponto" ? " (do ponto de controle)" : S.h.gpsPrec ? ` (±${Math.round(S.h.gpsPrec)} m)` : ""}`
     : "Sem coordenada";
 }
+// Rev. 9: OBS em aberto num raio de 500 m do ponto capturado
+async function avisoObsProximas(){
+  const box = $("#obsPerto"); if (!box || !sb || !navigator.onLine || S.h.lat == null || S.final) return;
+  try {
+    const d = 0.006; // ~650 m, filtro grosso no banco; o raio exato é calculado aqui
+    const { data } = await sb.from("vw_nao_conformidades").select("id,codigo,lv_id,descricao,lat,lon,status,tipo").eq("teste", MODO_TESTE).eq("tipo", "NC")
+      .in("status", ["Aberta", "Em atendimento"]).gte("lat", S.h.lat - d).lte("lat", S.h.lat + d).gte("lon", S.h.lon - d).lte("lon", S.h.lon + d).limit(200);
+    const R = 6371000, r = Math.PI / 180;
+    const dist = (x) => { const dLa = (x.lat - S.h.lat) * r, dLo = (x.lon - S.h.lon) * r; const h = Math.sin(dLa/2)**2 + Math.cos(S.h.lat*r)*Math.cos(x.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+    const perto = (data || []).filter((x) => x.lv_id !== S.id).map((x) => ({ ...x, m: dist(x) })).filter((x) => x.m <= 500).sort((a, b) => a.m - b.m);
+    if (!perto.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `⚠ Há <b>${perto.length} OBS em aberto</b> a até 500 m daqui (a mais próxima a ${Math.round(perto[0].m)} m). <a href="index.html?perto=1#/obs">Ver no painel</a> para verificar a regularização ou reinspecionar a LVI de origem.`;
+  } catch (e) { console.warn(e); }
+}
 function capturarGps(){
   if (!navigator.geolocation) { $("#gpsTxt").textContent = "GPS indisponível neste navegador"; return; }
   $("#gpsTxt").textContent = "Obtendo posição…";
   navigator.geolocation.getCurrentPosition(
-    (p) => { S.h.lat = p.coords.latitude; S.h.lon = p.coords.longitude; S.h.gpsPrec = p.coords.accuracy; S.h.gpsFonte = "gps"; mostrarGps(); salvar(); },
+    (p) => { S.h.lat = p.coords.latitude; S.h.lon = p.coords.longitude; S.h.gpsPrec = p.coords.accuracy; S.h.gpsFonte = "gps"; mostrarGps(); salvar(); window.KmPicker && KmPicker.sugerirPeloGps(); avisoObsProximas(); },
     () => { $("#gpsTxt").textContent = "Não foi possível obter o GPS (verifique a permissão de localização)"; },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
   );
@@ -795,7 +881,7 @@ function nomeProjeto(){ return (MODEL.projetos.find((p) => p.id === S.h.projeto)
 
 // Prazo padrão por criticidade, em dias após o preenchimento (Gustavo, 06/11/2026). Pode ser alterado.
 const PRAZO_PADRAO = MODEL.prazo_padrao || { "Crítica": 0, "Alta": 2, "Média": 5, "Baixa": 10 };
-function txtLimite(prazo){ if (prazo === "" || prazo == null || !S.h.data) return ""; return Number(prazo) === 0 ? ` · mesmo dia (${dataBR(S.h.data)})` : ` · até ${dataBR(somaDias(S.h.data, prazo))}`; }
+function txtLimite(prazo){ if (prazo === "" || prazo == null) return ""; return Number(prazo) === 0 ? ` · mesmo dia da emissão (${dataBR(emissaoISO())})` : ` · até ${dataBR(somaDias(emissaoISO(), prazo))}`; }
 
 /* ---------- apontamentos ---------- */
 function montarApontamentos(){
@@ -850,17 +936,20 @@ function marcarFalta(el, a){
 }
 async function renderFotos(el, a){
   const box = el.querySelector("[data-fotos]");
-  const thumbs = await Promise.all((a.fotos || []).map(async (id) => `<div class="ph"><img alt="" src="${(await fotoGet(id)) || ""}"><button type="button" data-del="${id}" aria-label="Remover foto">×</button></div>`));
-  box.innerHTML = thumbs.join("") + `<label class="addph">📷<span>Câmera</span><input type="file" accept="image/*" capture="environment"></label><label class="addph">🖼️<span>Galeria / arquivo</span><input type="file" accept="image/*" multiple></label>`;
+  const thumbs = await Promise.all((a.fotos || []).map(async (id) => thumbHtml(id, await fotoGet(id))));
+  const cheio = (a.fotos || []).length >= 3;   // Rev. 9 (v3c): até 3 fotos por apontamento
+  box.innerHTML = thumbs.join("") + (cheio ? `<span class="hint" style="align-self:center">Limite de 3 fotos por apontamento.</span>` : `${ANDROID ? `<label class="addph">📷<span>Câmera</span><input type="file" accept="image/*" capture="environment"></label>` : ""}<label class="addph">📷<span>Adicionar foto ou documento</span><input type="file" accept="image/*,application/pdf" multiple></label>`);
   box.querySelectorAll("input[type=file]").forEach((inp) => inp.addEventListener("change", async (e) => {
-    const files = [...e.target.files]; if (!files.length) return;
+    let files = [...e.target.files]; if (!files.length) return;
+    const livre = 3 - (a.fotos || []).length;
+    if (files.length > livre) { alert(`Só cabem mais ${Math.max(0, livre)} foto(s) neste apontamento (limite de 3). As demais foram ignoradas.`); files = files.slice(0, Math.max(0, livre)); }
     for (const file of files) {
       try {
         const url = await comprimir(file);
         const id = `${S.id}_${a.uid}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`;
         await fotoPut(id, url);
         (a.fotos = a.fotos || []).push(id);
-      } catch { alert("Não foi possível ler a imagem " + file.name + "."); }
+      } catch { alert("Não foi possível ler o arquivo " + file.name + (file.size > 8 * 1024 * 1024 ? " (limite de 8 MB)." : ".")); }
     }
     salvar(); renderFotos(el, a);
   }));
@@ -875,6 +964,7 @@ function novoApontamento(){
 }
 
 function comprimir(file, max = 1280, q = 0.72){
+  if (file.type === "application/pdf" || /\.pdf$/i.test(file.name || "")) return lerPdf(file);
   return new Promise((res, rej) => {
     const img = new Image(); const u = URL.createObjectURL(file);
     img.onload = () => {
@@ -930,7 +1020,8 @@ function abrirFinalizar(){
       <p class="hint" id="mHintOrdem">Os registros avulsos têm numeração própria (#001, #002…), separada das LVs. Sem internet, confira o último número usado.</p>
       <p>Código: <span class="code" id="mCodigo"></span></p>
       <div class="actions">
-        <button class="btn" id="mGerar" type="button">Gerar PDF e compartilhar</button>
+        <button class="btn" id="mGerar" type="button">📤 Concluir e compartilhar PDF</button>
+        <div style="display:flex;gap:8px"><button class="btn sec" id="mGerarPdf" type="button" style="flex:1">⬇ Concluir e baixar PDF</button><button class="btn sec" id="mGerarWord" type="button" style="flex:1">📄 Concluir e baixar Word</button></div>
         <button class="btn sec" id="mFechar" type="button">Voltar</button>
       </div><p class="hint" id="mMsg"></p>`}`;
   $("#modal").classList.add("open");
@@ -941,14 +1032,30 @@ function abrirFinalizar(){
     const num = $("#mNum");
     const upd = () => { $("#mCodigo").textContent = codigoLV(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1)); };
     ordem.oninput = upd; num.oninput = upd; upd();
+    // Rev. 9: se este registro já foi enviado (por exemplo, finalizado em outro aparelho), mantém número, ordem e emissão
     if (sb && navigator.onLine && !S.final) {
-      sb.rpc("proxima_numero", { p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
-        if (!data || !document.body.contains(num)) return;
-        if (data !== (Number(num.value) || 0)) { num.value = data; upd(); }
-        $("#mHintOrdem").textContent = "Número sugerido pelo banco de dados (próximo registro avulso, considerando todos os inspetores).";
+      sb.from("lvs").select("numero,ordem,codigo,concluida_em,emissao,revisao,revisada_em,usuario_id").eq("id", S.id).maybeSingle().then(({ data: ja }) => {
+        if (!document.body.contains(num)) return;
+        if (ja && ja.numero) {
+          JA_ENVIADO = { n: ja.ordem, num: ja.numero, codigo: ja.codigo, em: ja.concluida_em, dono: ja.usuario_id,
+            emitida: ja.emissao || (ja.concluida_em ? new Date(ja.concluida_em).toLocaleDateString("sv-SE") : null), rev: ja.revisao || 0, revisada: ja.revisada_em || undefined };
+          num.value = ja.numero; ordem.value = ja.ordem || 1; num.readOnly = ordem.readOnly = true; upd();
+          $("#mHintOrdem").textContent = `Este registro já foi enviado ao banco como ${ja.codigo}. O número foi mantido; ao gerar, ele sai como nova revisão do documento.`;
+          return;
+        }
+        sb.rpc("proxima_numero", { p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
+          if (!data || !document.body.contains(num)) return;
+          if (data !== (Number(num.value) || 0)) { num.value = data; upd(); }
+          $("#mHintOrdem").textContent = "Número sugerido pelo banco de dados (próximo registro avulso, considerando todos os inspetores).";
+        }).catch(() => {});
+        sb.rpc("proxima_ordem", { p_data: S.h.data, p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
+          if (!data || !document.body.contains(ordem)) return;
+          if (data > (Number(ordem.value) || 0)) { ordem.value = data; upd(); }
+        }).catch(() => {});
       }).catch(() => {});
     }
-    $("#mGerar").onclick = () => gerarECompartilhar(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1));
+    const ir = (modo) => gerarECompartilhar(Math.max(1, Number(ordem.value) || 1), Math.max(1, Number(num.value) || 1), modo);
+    $("#mGerar").onclick = () => ir("share"); $("#mGerarPdf").onclick = () => ir("pdf"); $("#mGerarWord").onclick = () => ir("word");
     if (sb && navigator.onLine && !S.final) {
       sb.rpc("proxima_ordem", { p_data: S.h.data, p_teste: MODO_TESTE, p_tipo: "IA" }).then(({ data }) => {
         if (!data || !document.body.contains(ordem)) return;
@@ -958,12 +1065,14 @@ function abrirFinalizar(){
   }
 }
 
-async function gerarECompartilhar(n, num){
+async function gerarECompartilhar(n, num, modo = "share"){
   const msg = $("#mMsg"); const btn = $("#mGerar");
-  btn.disabled = true; msg.textContent = "Gerando PDF…";
+  btn.disabled = true; ["#mGerarPdf", "#mGerarWord"].forEach((s) => { const b = $(s); if (b) b.disabled = true; });
+  msg.textContent = "Gerando PDF…";
   try {
     const codigo = codigoLV(n, num);
-    S.final = { n, num, codigo, em: new Date().toISOString(), dono: S.final?.dono || PERFIL?.id }; ls.set(STORE_KEY, S);
+    const _ant = S.final || JA_ENVIADO, _mudou = !!(_ant && S.alterado && S.alterado > (_ant.em || "")); const _rev = { emitida: _ant?.emitida || (_ant?.em ? new Date(_ant.em).toLocaleDateString("sv-SE") : hojeISO()), rev: (_ant?.rev || 0) + (_mudou ? 1 : 0), revisada: _mudou ? hojeISO() : _ant?.revisada };
+    S.final = { n, num, codigo, em: new Date().toISOString(), dono: S.final?.dono || PERFIL?.id, ..._rev }; ls.set(STORE_KEY, S);
     const blob = await gerarPDF(codigo);
     const nome = nomePdf(codigo);
     const file = new File([blob], nome, { type: "application/pdf" });
@@ -971,26 +1080,33 @@ async function gerarECompartilhar(n, num){
     const hi = h.find((x) => x.id === S.id);
     if (hi) Object.assign(hi, { codigo, num, data: S.h.data }); else h.push({ id: S.id, codigo, num, data: S.h.data, projeto: "SP-123" });
     ls.set(HIST_KEY, h.slice(-200));
+    // Rev. 9: o envio ao banco começa já, junto com o compartilhamento (não espera a volta do WhatsApp)
+    let base = "", etapa = "Enviando ao banco de dados…";
+    const mostrarEtapa = () => { if (document.body.contains(msg)) msg.innerHTML = (base ? base + " " : "") + esc(etapa); };
+    AO_ENVIO = (t) => { etapa = t; mostrarEtapa(); };
+    mostrarEtapa();
+    const envP = enviarComTentativas(blob);
     let compartilhou = false;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (modo === "share" && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: codigo, text: `Inspeção aberta ${codigo} · ${nomeProjeto()} · ${valorPonto()}` }); compartilhou = true; }
       catch (e) { if (e.name === "AbortError") { msg.textContent = "Compartilhamento cancelado. O PDF continua disponível."; } }
     }
-    if (!compartilhou) baixar(blob, nome);
-    const base = compartilhou ? "PDF compartilhado." : "PDF baixado. Envie pelo WhatsApp a partir da pasta Downloads.";
-    msg.innerHTML = base + " Enviando ao banco de dados…";
-    const env = await enviarAoBanco(blob);
+    if (modo === "word") { try { await baixarWord(null); base = "Word baixado."; } catch { base = "Não foi possível gerar o Word; use “Baixar em Word” abaixo."; } }
+    else { if (!compartilhou) baixar(blob, nome); base = compartilhou ? "PDF compartilhado." : "PDF baixado. Envie pelo WhatsApp a partir da pasta Downloads."; }
+    mostrarEtapa();
+    const env = await envP; AO_ENVIO = null;
     msg.innerHTML = base + (env.ok ? " <b style='color:var(--c)'>✓ Registrada no banco de dados.</b>" : ` <b style='color:var(--nc)'>⚠ Não enviada ao banco: ${esc(env.msg)}</b> Use “Enviar ao banco” na faixa do topo.`);
     const acts = btn.parentElement;
     if (!$("#mNova")) {
-      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mNova" type="button">Fazer outro registro avulso</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
+      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mWord" type="button">📄 Baixar em Word</button><button class="btn sec" id="mNova" type="button">Fazer outro registro avulso</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
+      $("#mWord").onclick = (e) => baixarWord(e.currentTarget);
       $("#mBaixar").onclick = () => baixar(blob, nome);
       $("#mNova").onclick = novaLV;
     }
     const fe = $("#mFechar"); if (fe) { fe.textContent = "Voltar ao painel"; fe.onclick = voltarPainel; acts.appendChild(fe); }
   } catch (e) {
     msg.textContent = "Erro ao gerar o PDF: " + (e.message || e);
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; ["#mGerarPdf", "#mGerarWord"].forEach((s) => { const b = $(s); if (b) b.disabled = false; }); }
 }
 function baixar(blob, nome){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
@@ -998,7 +1114,15 @@ function baixar(blob, nome){
 }
 
 /* Volta ao painel. Se a OBS já está no banco, limpa o aparelho para a próxima começar em branco. */
-async function voltarPainel(){
+let SAIR_MESMO = false;
+async function voltarPainel(e){
+  // Rev. 9: com envio em andamento, espera terminar em vez de avisar que não foi enviado
+  if (ENVIO_PROM && !SAIR_MESMO) {
+    const b = e?.currentTarget; SAIR_MESMO = true;
+    if (b) { b.textContent = "Aguarde, enviando… (toque de novo para sair mesmo assim)"; }
+    await ENVIO_PROM;
+    if (!SAIR_MESMO) return;
+  }
   if (S.final && !S.final.sync?.ok && !confirm("Este registro ainda NÃO foi enviado ao banco de dados. Ele continua salvo neste aparelho e pode ser enviado depois, abrindo “Registro avulso” de novo. Voltar ao painel mesmo assim?")) return;
   if (S.final?.sync?.ok) { for (const a of S.a) for (const id of a.fotos || []) await fotoDel(id); S = novoEstado(); ls.set(STORE_KEY, S); }
   location.href = "index.html?v=" + Date.now();
@@ -1123,11 +1247,11 @@ function montarPayload(pdfPath, caminho){
   const ncs = aps.map((x) => ({
     item: x.uid, tipo: x.sugestao ? "NC" : "RA", codigo: x._codigo, grupo_num: x._grupo_num, grupo: x.tema, pergunta: null,
     descricao: x.descricao, sugestao: x.sugestao, gravidade: x.sugestao ? x.gravidade : null, prazo_dias: x.sugestao ? x.prazo_dias : null,
-    prazo_limite: x.sugestao && x.prazo_dias != null ? somaDias(S.h.data, x.prazo_dias) : null, fotos: x.fotos, fotos_correcao: [] }));
+    prazo_limite: x.sugestao && x.prazo_dias != null ? somaDias(emissaoISO(), x.prazo_dias) : null, fotos: x.fotos, fotos_correcao: [] }));
   return {
-    id: S.id, tipo: "IA", teste: MODO_TESTE, codigo: S.final.codigo, numero: S.final.num, ordem: S.final.n, modelo: "Inspeção aberta",
+    id: S.id, tipo: "IA", teste: MODO_TESTE, codigo: S.final.codigo, numero: S.final.num, ordem: S.final.n, emissao: S.final.emitida || null, revisao: S.final.rev || 0, revisada_em: S.final.revisada || null, modelo: "Inspeção aberta",
     projeto_id: S.h.projeto, projeto: nomeProjeto(), executora: S.h.executora,
-    atividade: valorAtividade(), local: valorPonto(), km: S.h.km || null, encarregado: S.h.resp || null,
+    atividade: valorAtividade(), local: valorPonto(), km: S.h.km || null, sentido: S.h.sentido || null, prazo_regra: S.prazoRegra || null, encarregado: S.h.resp || null,
     data: S.h.data, hora: S.h.hora || null, inspetor: S.h.inspetor,
     lat: S.h.lat, lon: S.h.lon, gps_fonte: S.h.gpsFonte || null, obs: S.h.obs || null,
     qtd_c: 0, qtd_ci: S.a.filter((a) => !eObs(a)).length, qtd_nc: S.a.filter(eObs).length, qtd_na: 0, conformidade: null,   // qtd_nc = OBS · qtd_ci = registros de ação
@@ -1140,11 +1264,31 @@ function msgErro(e){
   if (e?.code === "23505" || /duplicate key|_codigo_key/i.test(m)) return "já existe no banco outro registro avulso com este código. Finalize de novo com o número seguinte.";
   if (/LV_BLOQUEADA/.test(m)) return "esta inspeção é de outro inspetor; só o autor ou o administrador podem alterá-la.";
   if (/row-level security|permission denied|not authorized|unauthorized/i.test(m)) return "seu usuário não tem permissão para enviar (confira o papel no cadastro).";
-  if (/failed to fetch|network|load failed/i.test(m)) return "sem internet. Será enviada quando a conexão voltar.";
+  if (/failed to fetch|network|load failed|aborted|timeout/i.test(m)) return navigator.onLine ? "o envio foi interrompido (a conexão caiu no meio do envio)." : "sem internet. Será enviada quando a conexão voltar.";
   if (/jwt|session/i.test(m)) return "a sessão expirou. Saia e entre de novo.";
   return m;
 }
 let enviando = false;
+// Rev. 9: andamento do envio (fotos, PDF, banco) e novas tentativas automáticas quando a conexão cai no meio
+let ENVIO_PROM = null, AO_ENVIO = null;
+const relatarEnvio = (t) => { try { AO_ENVIO && AO_ENVIO(t); } catch {} };
+function enviarComTentativas(pdfBlob){
+  if (ENVIO_PROM) return ENVIO_PROM;
+  ENVIO_PROM = (async () => {
+    const esperas = [5, 15, 30];
+    let r = await enviarAoBanco(pdfBlob);
+    for (let i = 0; !r.ok && i < esperas.length && navigator.onLine && /interrompido/.test(r.msg || ""); i++) {
+      for (let s = esperas[i]; s > 0; s--) { relatarEnvio(`Envio interrompido, tentando de novo em ${s} s…`); await new Promise((ok) => setTimeout(ok, 1000)); }
+      r = await enviarAoBanco(pdfBlob);
+    }
+    return r;
+  })().finally(() => { ENVIO_PROM = null; });
+  return ENVIO_PROM;
+}
+// ao voltar para o app (ex.: depois do WhatsApp), tenta de novo o que ficou pendente
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && S.final && !S.final.sync?.ok && !ENVIO_PROM && navigator.onLine && sb && PERFIL) enviarComTentativas().then(() => { try { mostrarSituacao(); } catch {} });
+});
 async function enviarAoBanco(pdfBlob){
   if (!S.final) return { ok: false, msg: "a inspeção não foi finalizada." };
   if (validar().length) return { ok: false, msg: "há campos obrigatórios em branco. Complete e finalize de novo." };
@@ -1155,15 +1299,21 @@ async function enviarAoBanco(pdfBlob){
     const ses = (await sb.auth.getSession()).data.session;
     if (!ses) throw new Error("session: faça login para enviar");
     const caminho = {};
+    let _nf = 0, _tf = 0;
+    _tf = S.a.reduce((t, a) => t + (a.fotos || []).length, 0);
     for (const a of S.a) for (const id of a.fotos || []) {
+      relatarEnvio(`Enviando foto ${++_nf} de ${_tf}…`);
       const u = await fotoGet(id);
-      if (u) caminho[id] = await subir(`${S.id}/${id}.jpg`, dataUrlParaBlob(u), "image/jpeg");
+      if (u) caminho[id] = ehPdf(u) ? await subir(`${S.id}/${id}.pdf`, dataUrlParaBlob(u), "application/pdf") : await subir(`${S.id}/${id}.jpg`, dataUrlParaBlob(u), "image/jpeg");
     }
     if (!pdfBlob) pdfBlob = await gerarPDF(S.final.codigo);
+    relatarEnvio("Enviando o PDF…");
     const pdfPath = await subir(`${S.id}/${chavePdf(S.final.codigo)}`, pdfBlob, "application/pdf");
+    relatarEnvio("Gravando no banco de dados…");
     const { error } = await sb.rpc("registrar_lv", { p: montarPayload(pdfPath, caminho) });
     if (error) throw error;
-    S.final.sync = { ok: true, em: new Date().toISOString() };
+    S.final.sync = { ok: true, em: new Date().toISOString(), dig: digitalIA() };
+    S.final.dig = S.final.sync.dig; S.final.enviadoEm = S.final.sync.em;
     ls.set(STORE_KEY, S);
     return { ok: true };
   } catch (e) {
@@ -1218,7 +1368,8 @@ async function abrirParaEdicao(id){
            km: lv.km || "", resp: lv.encarregado || "", data: lv.data, hora: (lv.hora || "").slice(0, 5),
            inspetor: lv.inspetor || "", lat: lv.lat, lon: lv.lon, gpsFonte: lv.gps_fonte || undefined, obs: lv.obs || "" },
       a,
-      final: { n: lv.ordem, num: lv.numero, codigo: lv.codigo, em: lv.concluida_em, dono: lv.usuario_id, sync: { ok: true, em: lv.atualizada_em } }
+      prazoRegra: lv.prazo_regra || null,
+      final: { n: lv.ordem, num: lv.numero, codigo: lv.codigo, em: lv.concluida_em, dono: lv.usuario_id, emitida: lv.emissao || (lv.concluida_em ? new Date(lv.concluida_em).toLocaleDateString("sv-SE") : lv.data), rev: lv.revisao || 0, revisada: lv.revisada_em || undefined, sync: { ok: true, em: lv.atualizada_em } }
     };
     ls.set(STORE_KEY, S);
     limparUrl(); location.reload();
@@ -1226,6 +1377,29 @@ async function abrirParaEdicao(id){
     alert("Não foi possível abrir para edição: " + (e.message || e));
     limparUrl(); $("#saved").textContent = "";
   }
+}
+
+/* ---------- Word (Rev. 9) ---------- */
+async function dadosWord(codigo){
+  const c = contagens();
+  const coord = S.h.lat != null ? `${S.h.lat.toFixed(6)}, ${S.h.lon.toFixed(6)}` : "—";
+  const imgs = async (ids) => { const o = []; for (const id of ids || []) { const im = await LVWord.carregarImg(await fotoGet(id)); if (im) o.push(im); } return o; };
+  const aps = [];
+  for (const a of S.a) aps.push({ tema: temaDe(a), descricao: a.desc, sugestao: eObs(a) ? a.sug : "", gravidade: a.grav,
+    prazo: eObs(a) && a.prazo !== "" && a.prazo != null ? (Number(a.prazo) === 0 ? `mesmo dia · ${dataBR(emissaoISO())}` : `${rotDias(a.prazo)} · até ${dataBR(somaDias(emissaoISO(), a.prazo))}`) : "",
+    fotos: await imgs(a.fotos) });
+  return { codigo, rev: infoRevisao().rev, titulo: "Registro avulso · SST", subtitulo: "Supervisão de SST · SP-123 · Inspeção sem pauta fixa",
+    campos: [["Projeto", nomeProjeto()],["Executora", S.h.executora],["Frente / Atividade", valorAtividade()],["Local", valorPonto()],
+             ["Km", (S.h.km || "—") + (S.h.sentido ? " · sentido " + S.h.sentido : "")],["Data da inspeção", dataBR(S.h.data)],["Hora", S.h.hora || "—"],["Inspetor", S.h.inspetor],["Encarregado", S.h.resp || "—"],["Coordenada", coord],
+             ["Emissão inicial", infoRevisao().emi],["Revisão do documento", infoRevisao().txt]],
+    apontamentos: aps, contAvulso: c, obs: S.h.obs, verificacoes: [], grupos: [] };
+}
+async function baixarWord(btn){
+  if (!S.final) return;
+  const txt = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "Gerando Word…"; }
+  try { const blob = await LVWord.gerar(await dadosWord(S.final.codigo)); baixar(blob, S.final.codigo.replace(/^#/, "") + ".docx"); }
+  catch (e) { alert("Não foi possível gerar o Word: " + (e.message || e)); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = txt; } }
 }
 
 /* ---------- PDF (jsPDF) ---------- */
@@ -1243,17 +1417,18 @@ async function gerarPDF(codigo){
   const LH = (sz) => sz * 0.3528 * 1.25;
 
   pdf.addImage(LOGO_PDF, "PNG", M, y, 9.8, 9);
-  font(15, "bold"); pdf.text("Inspeção Aberta · SST", M + 13.5, y + 4.5);
+  font(15, "bold"); pdf.text("Registro avulso · SST", M + 13.5, y + 4.5);
   font(8.5, "normal", [110,110,115]); pdf.text("Supervisão de SST · SP-123 · Inspeção sem pauta fixa", M + 13.5, y + 9);
   // código em linha própria, abaixo do título (o código pode ser longo por causa da atividade)
   y += 12; pdf.setFillColor(244,244,246); pdf.rect(M, y, CW, 7.5, "F");
   font(7, "normal", [110,110,115]); pdf.text("CÓDIGO", M + 2.5, y + 4.9); const cx = M + 2.5 + pdf.getTextWidth("CÓDIGO") + 3;
-  { let sz = 10.5; font(sz, "bold"); while (pdf.getTextWidth(codigo) > W - M - 2.5 - cx && sz > 6.5) { sz -= 0.5; font(sz, "bold"); } pdf.text(codigo, cx, y + 5.1); }
+  { const rv = `REV. ${infoRevisao().rev}`; font(9, "bold"); const rw = pdf.getTextWidth(rv) + 5; pdf.setFillColor(29,29,31); pdf.rect(W - M - rw, y, rw, 7.5, "F"); font(9, "bold", [255,255,255]); pdf.text(rv, W - M - rw/2, y + 5, { align: "center" });
+    let sz = 10.5; font(sz, "bold"); while (pdf.getTextWidth(codigo) > W - M - rw - 2.5 - cx && sz > 6.5) { sz -= 0.5; font(sz, "bold"); } pdf.text(codigo, cx, y + 5.1); }
   y += 9.5; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 4;
   const coord = S.h.lat != null ? `${S.h.lat.toFixed(6)}, ${S.h.lon.toFixed(6)}` : "—";
   const campos = [["Projeto", nomeProjeto()],["Executora", S.h.executora],["Frente / Atividade", valorAtividade()],["Local", valorPonto()],
-    ["Km", S.h.km || "—"],["Data", dataBR(S.h.data)],["Hora", S.h.hora || "—"],["Inspetor", S.h.inspetor],
-    ["Encarregado", S.h.resp || "—"],["Coordenada", coord]];
+    ["Km", (S.h.km || "—") + (S.h.sentido ? " · sentido " + S.h.sentido : "")],["Data da inspeção", dataBR(S.h.data)],["Hora", S.h.hora || "—"],["Inspetor", S.h.inspetor],
+    ["Encarregado", S.h.resp || "—"],["Coordenada", coord],["Emissão inicial", infoRevisao().emi],["Revisão do documento", infoRevisao().txt]];
   const colW = CW / 4;
   for (let i = 0; i < campos.length; i += 4) {
     let hmax = 0;
@@ -1265,13 +1440,28 @@ async function gerarPDF(codigo){
     });
     y += hmax + 2; pdf.setDrawColor(225,225,228); pdf.setLineWidth(0.2); pdf.line(M, y - 1.5, W - M, y - 1.5); y += 2.5;
   }
-  y += 2;
+  // Rev. 9: resultado logo após o cabeçalho, como na LVI
+  garante(32);
+  pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 5;
+  font(10.5, "bold"); pdf.text("Resultado da inspeção", M, y); y += 3;
+  const bw = (CW - 4*3) / 5;
+  [[S.a.length,"Apontamentos"],[c["Crítica"],"Crítica"],[c["Alta"],"Alta"],[c["Média"],"Média"],[c["Baixa"],"Baixa"]].forEach(([v, t], i) => {
+    const x = M + i*(bw + 3); const dark = i === 0;
+    if (dark) { pdf.setFillColor(29,29,31); pdf.rect(x, y, bw, 15, "F"); } else { pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(x, y, bw, 15); }
+    font(14, "bold", dark ? [255,255,255] : [29,29,31]); pdf.text(String(v), x + bw/2, y + 7.5, { align: "center" });
+    font(6.5, "normal", dark ? [200,200,200] : [110,110,115]); pdf.text(t, x + bw/2, y + 12, { align: "center" });
+  });
+  y += 19;
+  font(7, "normal", [140,140,145]); pdf.text("Inspeção sem pauta fixa: não há cálculo de % de conformidade. Apontamentos classificados por criticidade.", M, y); y += 5;
+  if (S.h.obs?.trim()) { const l = linhas("Observações gerais: " + S.h.obs, CW, 8.5); font(8.5); pdf.text(l, M, y + 2); y += l.length * LH(8.5) + 4; }
+  y += 4;
   font(10.5, "bold"); pdf.text("Apontamentos", M, y + 2); font(8, "normal", [140,140,145]); pdf.text(`(${S.a.length})`, M + 27, y + 2);
   y += 4; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.4); pdf.line(M, y, W - M, y); y += 1;
   if (!S.a.length) { font(9, "italic", [110,110,115]); pdf.text("Nenhuma OBS identificada nesta inspeção.", M, y + 6); y += 10; }
 
   const fotoBox = async (id, x, yy, w, h, legenda) => {
     const url = id ? await fotoGet(id) : null; if (!url) return 0;
+    if (ehPdf(url)) { pdf.setFillColor(241,241,244); pdf.rect(x, yy, w, h, "F"); font(9, "bold", [85,85,90]); pdf.text("ANEXO PDF", x + w/2, yy + h/2 - 1, { align: "center" }); font(6.5, "normal", [110,110,115]); pdf.text(pdf.splitTextToSize(nomeAnexo(url), w - 4).slice(0, 2), x + w/2, yy + h/2 + 3, { align: "center" }); return h; }
     const im = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = url; });
     if (!im) return 0;
     // Tamanho único: recorta a foto no centro para preencher o quadro (4:3), seja ela vertical ou horizontal.
@@ -1286,22 +1476,19 @@ async function gerarPDF(codigo){
   const gcorDe = (g) => ({ "Baixa":[[227,240,255],[20,83,154]], "Média":[[255,241,204],[138,90,0]], "Alta":[[253,226,225],[170,17,17]], "Crítica":[[198,40,40],[255,255,255]] }[g]);
 
   for (let i = 0; i < S.a.length; i++) {
-    const a = S.a[i]; const fotos = a.fotos || [];
+    const a = S.a[i]; const fotos = (a.fotos || []).slice(0, 3);   // Rev. 9 (v3c): até 3 fotos, numa linha abaixo do texto
     const temFoto = fotos.length > 0;
-    const fx = M + 3, fw = 48, fh = 36;
-    const tx = temFoto ? fx + fw + 5 : M + 4; const tw = W - M - 3 - tx;
+    const tx = M + 4; const tw = W - M - 3 - tx;
     const ob = eObs(a);
     const blocos = (ob ? [["DESCRIÇÃO", a.desc], ["RECOMENDAÇÃO DE CORREÇÃO", a.sug]] : [["DESCRIÇÃO DA AÇÃO EM CAMPO", a.desc]]).map(([r, t]) => [r, linhas(t, tw, 8.5)]);
-    const th = 10 + blocos.reduce((s, [, l]) => s + 3.5 + l.length * LH(8.5) + 1, 0) + (ob ? 7 : 2);
-    const extras = fotos.slice(1);
-    const extraRows = Math.ceil(extras.length / 3);
-    const hCard = Math.max(th, temFoto ? fh + 8 : 0) + extraRows * (fh + 6) + 3;
+    const th = 10 + blocos.reduce((s, [, l]) => s + 3.5 + l.length * LH(8.5) + 1, 0) + (ob || temFoto ? 7 : 4);
+    const fwRow = W - M - 4 - tx, sw = (fwRow - 8) / 3, sh = sw * 0.75;
+    const hCard = th + (temFoto ? sh + 6 : 0) + 3;
     garante(hCard + 2);
     const y0 = y + 1.5;
     pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(M, y0, CW, hCard);
     pdf.setFillColor(...(ob ? [198,40,40] : [59,91,219])); pdf.rect(M, y0, 1.2, hCard, "F");
     const num = String(i+1).padStart(2,"0");
-    if (temFoto) await fotoBox(fotos[0], fx, y0 + 3, fw, fh, `Foto ${num}-A`);
     let yy = y0 + 5.5;
     font(9.5, "bold"); const tt = `${ob ? "OBS" : "Registro de ação"} · Apontamento ${num}`; pdf.text(tt, tx, yy); const ttw = pdf.getTextWidth(tt);
     font(8, "normal", [110,110,115]); pdf.text(linhas("· " + temaDe(a), tw - ttw - 4, 8)[0] || "", tx + ttw + 2, yy);
@@ -1310,36 +1497,17 @@ async function gerarPDF(codigo){
     if (ob) {
     const gc = gcorDe(a.grav); font(8.5, "bold"); const gt = `Criticidade: ${a.grav}`; const gw = pdf.getTextWidth(gt) + 4;
     pdf.setFillColor(...gc[0]); pdf.roundedRect(tx, yy - 1, gw, 5, 0.8, 0.8, "F"); font(8.5, "bold", gc[1]); pdf.text(gt, tx + 2, yy + 2.6);
-    font(8.5, "bold"); pdf.text(Number(a.prazo) === 0 ? `Prazo: mesmo dia · ${dataBR(S.h.data)}` : `Prazo: ${a.prazo} dia${Number(a.prazo) === 1 ? "" : "s"} · até ${dataBR(somaDias(S.h.data, a.prazo))}`, tx + gw + 4, yy + 2.6);
+    font(8.5, "bold"); pdf.text(Number(a.prazo) === 0 ? `Prazo: mesmo dia · ${dataBR(emissaoISO())}` : `Prazo: ${rotDias(a.prazo)} · até ${dataBR(somaDias(emissaoISO(), a.prazo))}`, tx + gw + 4, yy + 2.6);
     } else { font(8, "normal", [59,91,219]); pdf.text("Registro de ação em campo · sem pendência", tx, yy + 2.6); }
-    if (extras.length) {
-      let ey = y0 + Math.max(th, fh + 8);
-      for (let k = 0; k < extras.length; k++) {
-        const col = k % 3, row = Math.floor(k / 3);
-        await fotoBox(extras[k], fx + col * (fw + 5), ey + row * (fh + 6), fw, fh, `Foto ${num}-${String.fromCharCode(66 + k)}`);
-      }
-    }
+    if (temFoto) { const fy = y0 + th + 1; for (let k = 0; k < fotos.length; k++) await fotoBox(fotos[k], tx + k * (sw + 4), fy, sw, sh, fotos.length > 1 ? `Foto ${num}-${k + 1}` : `Foto ${num}`); }
     y = y0 + hCard + 1;
   }
 
-  garante(54 + (S.h.obs?.trim() ? 12 : 0));
-  y += 4; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.5); pdf.line(M, y, W - M, y); y += 5;
-  font(10.5, "bold"); pdf.text("Resultado da inspeção", M, y); y += 3;
-  const bw = (CW - 4*3) / 5;
-  [[S.a.length,"Apontamentos"],[c["Crítica"],"Crítica"],[c["Alta"],"Alta"],[c["Média"],"Média"],[c["Baixa"],"Baixa"]].forEach(([v, t], i) => {
-    const x = M + i*(bw + 3); const dark = i === 0;
-    if (dark) { pdf.setFillColor(29,29,31); pdf.rect(x, y, bw, 15, "F"); } else { pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(x, y, bw, 15); }
-    font(14, "bold", dark ? [255,255,255] : [29,29,31]); pdf.text(String(v), x + bw/2, y + 7.5, { align: "center" });
-    font(6.5, "normal", dark ? [200,200,200] : [110,110,115]); pdf.text(t, x + bw/2, y + 12, { align: "center" });
-  });
-  y += 19;
-  font(7, "normal", [140,140,145]); pdf.text("Inspeção sem pauta fixa: não há cálculo de % de conformidade. Apontamentos classificados por criticidade.", M, y); y += 5;
-  if (S.h.obs?.trim()) { const l = linhas("Observações gerais: " + S.h.obs, CW, 8.5); font(8.5); pdf.text(l, M, y + 2); y += l.length * LH(8.5) + 4; }
 
   const tot = pdf.getNumberOfPages();
   for (let p = 1; p <= tot; p++) { pdf.setPage(p);
     if (MODO_TESTE) { try { pdf.setGState(new pdf.GState({ opacity: 0.13 })); } catch {} font(110, "bold", [198,40,40]); pdf.text("TESTE", 52, 205, { angle: 35 }); try { pdf.setGState(new pdf.GState({ opacity: 1 })); } catch {} }
-    font(7, "normal", [140,140,145]); pdf.text(codigo, M, 297 - 8); pdf.text(`Página ${p} de ${tot}`, W - M, 297 - 8, { align: "right" }); }
+    font(7, "normal", [140,140,145]); pdf.text(`${codigo} · Rev. ${infoRevisao().rev}`, M, 297 - 8); pdf.text(`Página ${p} de ${tot}`, W - M, 297 - 8, { align: "right" }); font(6, "normal", [170,170,175]); pdf.text("Gerado no app LV SST · versão do app: Rev. 9", W/2, 297 - 4.5, { align: "center" }); }
   return pdf.output("blob");
 }
 
@@ -1375,7 +1543,7 @@ $("#saved").textContent = S.final ? "finalizada: " + S.final.codigo : "";
 mostrarSituacao();
 if (MODO_TESTE) $("#faixaTeste").hidden = false;
 iniciarLogin();
-document.addEventListener("click", (e) => { if (e.target.closest("[data-irinicio]")) { try { salvar(); } catch {} location.href = "index.html?v=" + Date.now(); } });
+document.addEventListener("click", (e) => { if (e.target.closest("[data-irinicio]")) { try { gravarLocal(); } catch {} location.href = "index.html?v=" + Date.now(); } });
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 
