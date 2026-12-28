@@ -1,3 +1,10 @@
+# Histórico de publicações (produção)
+
+| Revisão | Publicada em | Observação |
+|---|---|---|
+| Rev. 10 | 28/12/2026, 14:52 (Brasília) | Segurança, registro da OBS com PDF inicial e com histórico, NC passa a OBS, Sugestões no menu do usuário, cópia noturna para a pasta M:, correções no iPhone |
+| Rev. 9 | antes de 28/12/2026 | Versão anterior |
+
 # LV SST · SP-123 — versão online
 
 | Arquivo | O que é |
