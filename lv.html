@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://fvmidzcpdtjzddmwwrox.supabase.co https://cdn.jsdelivr.net https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://fvmidzcpdtjzddmwwrox.supabase.co wss://fvmidzcpdtjzddmwwrox.supabase.co https://cdn.jsdelivr.net data: blob:; font-src 'self' data:; frame-src 'self' blob: https://fvmidzcpdtjzddmwwrox.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1d1f">
 <title>LV SST · SP-123</title>
@@ -49,6 +50,7 @@ textarea{min-height:70px;resize:vertical}
 .seg button.on[data-v=NC]{background:var(--nc);border-color:var(--nc);color:#fff}
 .seg button.on[data-v=NA]{background:#8a8a90;border-color:#8a8a90;color:#fff}
 .seg button.on[data-v=CI]{background:#d99a00;border-color:#d99a00;color:#fff}
+.seg button.on[data-v=NI]{background:#3b5bdb;border-color:#3b5bdb;color:#fff}
 .det{margin-top:10px;padding:10px;border-radius:8px;border-left:3px solid var(--nc);background:#fff8f8}
 .det.ci{border-left-color:#d99a00;background:#fffbef}
 .det.ok{border-left-color:#1b7f3b;background:#f2faf4}
@@ -128,11 +130,37 @@ textarea::placeholder,input::placeholder{color:#a5a5aa;font-style:italic}
 .nfaixa.ok{background:#e3f4e6;color:#1b6e2d;border-color:#c6e8cd}.nfaixa.pend{background:#fff4d6;color:#6b4e00;border-color:#efd99a}.nfaixa.env{background:#e8eefc;color:#2a46a8;border-color:#c9d6f6}
 .nfaixa button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:5px 9px;border:1px solid currentColor;background:#fff;color:inherit;cursor:pointer}
 .pdfph{display:flex;align-items:center;justify-content:center;background:#f1f1f4;text-align:center;font-size:12px;font-weight:700;color:#55555a}.pdfph small{font-weight:400;font-size:10px;word-break:break-all}
+.greg{background:#eef6ff;border-radius:8px;padding:8px 10px;color:#1d4f91;font-size:13px;line-height:1.45}.gpre{background:#f4f4f6;border-radius:8px;padding:8px 10px;color:#555;font-size:13px;line-height:1.45;margin-top:6px}.mono{font-family:ui-monospace,Menlo,monospace}.gdiv{background:#fff6d6;border:1px solid #f0d27a;border-radius:8px;padding:8px 10px;color:#6b5200;font-size:13px;line-height:1.45;margin-top:6px}.obsp{margin:6px 0 0;padding-left:18px}.obsp li{margin:2px 0}
+.menuusr{position:fixed;top:46px;right:12px;z-index:60;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:6px;min-width:230px}
+.menuusr .who{font-size:12px;color:#6e6e73;padding:8px 10px 6px;border-bottom:1px solid #e5e5ea;margin-bottom:4px}
+.menuusr button{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:14px;padding:9px 10px;border-radius:6px;cursor:pointer;color:#1d1d1f}
+.menuusr button:hover{background:#f2f2f4}
+.pergSaida{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.pergSaida .cx{background:#fff;border-radius:12px;max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.pergSaida h3{margin:0 0 8px;font-size:17px}.pergSaida p{margin:0 0 14px;font-size:14px;color:#444;line-height:1.45}
+.pergSaida .bt{display:flex;flex-direction:column;gap:8px}.pergSaida .bt .perigo{color:#c62828;border-color:#f1c7c7}
+</style>
+<style>
+/* Rev. 10: campos de data e hora no iPhone ficavam mais largos que o quadro */
+input,select,textarea{box-sizing:border-box;max-width:100%}
+label.f{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;display:block;min-height:40px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
 <div class="topbar">
-<header class="top"><a class="home" href="index.html" onclick="try{salvar()}catch(e){}" title="Início">Início</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="rev" title="Revisão do app">Rev. 9</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><a class="home" href="index.html" title="Início">Início</a><span class="logo">JGP</span><h1>LV SST · <span id="hdrModelo"></span></h1><span class="rev" title="Revisão do app">Rev. 10</span><span class="saved" id="saved"></span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<div class="menuusr" id="menuUsr" hidden>
+  <div class="who" id="muWho"></div>
+  <button type="button" data-ir="painel">🏠 Voltar ao painel</button>
+  <button type="button" data-ir="prefs">⚙ Configurações</button>
+  <button type="button" data-ir="emails" id="muEmails" hidden>✉ E-mails automáticos</button>
+  <button type="button" data-ir="sug">💡 Sugestões</button>
+  <button type="button" data-ir="senha">🔑 Trocar minha senha</button>
+  <button type="button" data-ir="sair">↩ Sair</button>
+</div>
+
 <div class="nfaixa" id="nFaixa" hidden></div>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · não conta na numeração · apague depois no Painel</div>
 <div class="acts">
@@ -154,25 +182,25 @@ textarea::placeholder,input::placeholder{color:#a5a5aa;font-style:italic}
     </div>
     <div class="row2">
       <label class="f">Frente / Atividade <span class="req">*</span><select id="h_atividade"></select></label>
-      <label class="f" id="w_atividade_outra" hidden>Qual atividade?<input id="h_atividade_outra"></label>
+      <label class="f" id="w_atividade_outra" hidden>Qual atividade?<input id="h_atividade_outra" maxlength="200"></label>
     </div>
     <div class="row2">
       <label class="f">Ponto de controle / Local <span class="req">*</span><select id="h_ponto"></select></label>
-      <label class="f" id="w_ponto_outro" hidden>Qual local?<input id="h_ponto_outro"></label>
+      <label class="f" id="w_ponto_outro" hidden>Qual local?<input id="h_ponto_outro" maxlength="200"></label>
     </div>
     <div class="row2">
       <label class="f">Km (digite só os números: 10600 → 010+600)<input id="h_km" inputmode="numeric" autocomplete="off" placeholder="000+000"></label>
       <label class="f">Encarregado / Responsável<select id="h_resp_sel"></select></label>
     </div>
     <div class="row2" id="w_resp_outro" hidden>
-      <label class="f">Qual encarregado / responsável?<input id="h_resp" autocomplete="off"></label>
+      <label class="f">Nome do responsável<input id="h_resp" maxlength="200" autocomplete="off"></label>
     </div>
     <div class="row2">
       <label class="f">Data <span class="req">*</span><input id="h_data" type="date"></label>
       <label class="f">Hora<input id="h_hora" type="time"></label>
     </div>
-    <label class="f">Inspetor <span class="req">*</span><input id="h_inspetor" autocomplete="name"></label>
-    <div class="gps"><button class="btn sec sm" id="btnGps" type="button">📍 Capturar GPS</button><span id="gpsTxt">Sem coordenada</span></div>
+    <label class="f">Inspetor <span class="req">*</span><input id="h_inspetor" maxlength="200" autocomplete="name"></label>
+    <div id="gpsBox" style="margin-top:4px"></div>
     <div class="hint" id="obsPerto" hidden></div>
   </section>
   <section class="card" id="resCard">
@@ -180,18 +208,18 @@ textarea::placeholder,input::placeholder{color:#a5a5aa;font-style:italic}
     <div class="res">
       <div><b id="rC">0</b><span>C · Conforme</span></div>
       <div><b id="rCI">0</b><span>CI · Correção imediata</span></div>
-      <div><b id="rNC">0</b><span>NC · Não conforme</span></div>
+      <div><b id="rNC">0</b><span>OBS · Não conforme</span></div>
       <div><b id="rNA">0</b><span>NA · Não aplicável</span></div>
       <div class="pct"><b id="rPct">—</b><span>Conformidade</span></div>
     </div>
-    <p class="hint" style="margin:8px 0 0">Todas as perguntas começam como NA: marque só o que se aplica. Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100; itens NA não entram no cálculo.</p>
+    <p class="hint" style="margin:8px 0 0">Todas as perguntas começam como NA: marque só o que se aplica. Conformidade = (C + 0,5 × CI) ÷ (C + CI + OBS) × 100; itens NA e NI (não inspecionado) não entram no cálculo.</p>
   </section>
   <section class="card" id="reinspCard" hidden></section>
   <section class="card" id="temasCard"></section>
   <div id="grupos"></div>
   <section class="card" id="obsCard">
     <h2>Observações gerais</h2>
-    <textarea id="h_obs" placeholder="Opcional"></textarea>
+    <textarea maxlength="4000" id="h_obs" placeholder="Opcional"></textarea>
     <p class="hint">Tudo o que você preenche fica salvo neste aparelho na hora e, com internet, também na sua conta: aparece em “Meus rascunhos de LV” em qualquer aparelho em que você entrar com o seu login (só para você). Rascunhos são eliminados automaticamente 5 dias depois da última alteração. Para mandar a LV para outra pessoa, use “Salvar rascunho” › “Salvar cópia em arquivo”.</p>
     <div class="row-btns">
       <button class="btn sec sm" id="btnLimpar" type="button">Excluir esta LV</button>
@@ -215,7 +243,7 @@ textarea::placeholder,input::placeholder{color:#a5a5aa;font-style:italic}
 <script src="nuvem.js"></script>
 <script src="eixo.js"></script>
 <script src="kmpicker.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 
 <script type="application/json" id="rascEmb">null</script>
 <script>/** @license
@@ -789,7 +817,7 @@ const OUTROS = new Set(ITENS.filter((i) => /^outros/i.test(i.t.trim())).map((i) 
 const okOutros = (k, r) => r?.v === "C" && OUTROS.has(k);
 
 function contagens(){
-  const c = { C:0, NC:0, NA:0, CI:0 };
+  const c = { C:0, NC:0, NA:0, CI:0, NI:0 };   // Rev. 10: NI = não inspecionado (fora da conformidade, como o NA)
   ATIVOS().forEach((i) => { const v = S.r[i.k]?.v; if (v) c[v]++; });
   return c;
 }
@@ -874,7 +902,7 @@ function montarCabecalho(){
   montarListas();
   for (const k of ["km","resp","data","hora","inspetor","obs","atividade_outra","ponto_outro"]) {
     const el = $("#h_" + k); el.value = S.h[k] || "";
-    el.addEventListener("input", () => { if (k === "km") el.value = formatarKm(el.value); S.h[k] = el.value; if (k === "inspetor") ls.set("lvsst_inspetor", el.value); salvar(); });
+    el.addEventListener("input", () => { if (k === "km") el.value = formatarKm(el.value); S.h[k] = el.value; if (k === "inspetor") ls.set("lvsst_inspetor", el.value); salvar(); if (k === "km") atualizarCoord(); });
   }
   $("#h_projeto").addEventListener("change", (e) => { S.h.projeto = e.target.value; S.h.ponto = ""; montarPontos(); salvar(); });
   $("#h_executora").addEventListener("change", (e) => { S.h.executora = e.target.value; salvar(); });
@@ -885,11 +913,11 @@ function montarCabecalho(){
     S.h.ponto = e.target.value; toggleOutros();
     const p = MODEL.pontos.find((x) => x.nome === S.h.ponto);
     if (window.KmPicker) KmPicker.aoEscolherLocal(S.h.ponto);
-    if (p && S.h.lat == null) { S.h.lat = p.lat; S.h.lon = p.lon; S.h.gpsFonte = "ponto"; mostrarGps(); }
+    atualizarCoord();
     salvar();
   });
-  $("#btnGps").addEventListener("click", capturarGps);
-  toggleOutros(); mostrarGps();
+  $("#h_ponto_outro").addEventListener("change", () => setTimeout(perguntarGravarLocal, 50));
+  toggleOutros(); atualizarCoord(); if (!S.h.gpsPre) capturarGps();
   window.KmPicker && KmPicker.montar();
 }
 function montarPontos(){
@@ -897,6 +925,52 @@ function montarPontos(){
   const extra = S.h.ponto && S.h.ponto !== "__outro" && !pts.some((p) => p.nome === S.h.ponto) ? [[S.h.ponto, S.h.ponto]] : [];
   opt($("#h_ponto"), [["","Selecione"], ...pts.map((p) => [p.nome, p.nome]), ...extra, ["__outro","Outro local"]], S.h.ponto);
 }
+/* Rev. 10 · "Outro local": pergunta se grava o local para as próximas inspeções (fica na lista do projeto).
+   A gravação acontece ao concluir o registro; sem internet, fica na fila do aparelho e vai quando a conexão voltar. */
+const PEND_LOCAIS = "lvsst_locais_pend";
+function perguntarGravarLocal(){
+  const nome = String(S.h.ponto_outro || "").trim().replace(/\s+/g, " ");
+  if (S.h.ponto !== "__outro" || nome.length < 3 || !S.h.projeto) return;
+  if (!["admin", "inspetor"].includes(PERFIL?.papel) || document.querySelector(".pergLocal")) return;
+  if (S.h.gravarLocal && S.h.gravarLocal.nome === nome) return;   // já respondeu para este nome
+  if (MODEL.pontos.some((p) => p.nome.trim().toLowerCase() === nome.toLowerCase() && (!p.lote || p.lote === S.h.projeto))) return;
+  const proj = (MODEL.projetos.find((p) => p.id === S.h.projeto) || {}).nome || S.h.projeto;
+  const ov = document.createElement("div"); ov.className = "pergLocal";
+  ov.style.cssText = "position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:420px;width:100%;padding:18px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25)">
+    <h3 style="margin:0 0 8px;font-size:17px">Gravar este local?</h3>
+    <p style="margin:0 0 6px;font-size:15px"><b>${esc(nome)}</b></p>
+    <p style="margin:0 0 14px;font-size:13px;color:#555;line-height:1.4">Se sim, ele passa a aparecer na lista de locais do projeto <b>${esc(proj)}</b> nas próximas inspeções, com o km, o sentido e a coordenada desta inspeção. A gravação acontece quando você concluir.</p>
+    <div style="display:flex;gap:8px"><button type="button" class="btn sec" data-r="nao" style="flex:1">Não</button><button type="button" class="btn" data-r="sim" style="flex:1">Sim, gravar</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-r]")?.dataset.r; if (!r) return;
+    S.h.gravarLocal = { nome, sim: r === "sim" }; salvar(); ov.remove();
+  });
+}
+function registrarLocalNovo(){
+  const g = S.h.gravarLocal, nome = String(S.h.ponto_outro || "").trim().replace(/\s+/g, " ");
+  if (!g?.sim || S.h.ponto !== "__outro" || g.nome !== nome || !S.h.projeto) return;
+  const fila = ls.get(PEND_LOCAIS) || [];
+  if (!fila.some((x) => x.nome.toLowerCase() === nome.toLowerCase() && x.projeto === S.h.projeto))
+    fila.push({ tipo: "ponto", nome, projeto: S.h.projeto, km: S.h.km || null, sentido: S.h.sentido || null, lat: S.h.lat ?? null, lon: S.h.lon ?? null, ativo: true });
+  ls.set(PEND_LOCAIS, fila); S.h.gravarLocal = { ...g, feito: true };
+  enviarLocaisPend();
+}
+async function enviarLocaisPend(){
+  const fila = ls.get(PEND_LOCAIS) || []; if (!fila.length || !sb || !navigator.onLine || !PERFIL?.id) return;
+  const resto = [];
+  for (const x of fila) {
+    try {
+      const { error } = await sb.from("listas_formulario").insert({ ...x, criado_por: PERFIL.id });
+      if (error && error.code !== "23505") { if (/fetch|network/i.test(error.message || "")) resto.push(x); else window.Nuvem?.registrarErro?.("gravar local: " + (error.message || ""), x.nome); }
+    } catch { resto.push(x); }
+  }
+  ls.set(PEND_LOCAIS, resto);
+  if (resto.length < fila.length) carregarListas();
+}
+addEventListener("online", () => enviarLocaisPend());
+setTimeout(() => enviarLocaisPend(), 5000);
 /* ---------- listas do formulário (cadastradas pelo administrador no menu Admin) ---------- */
 function aplicarListas(rows){
   if (!Array.isArray(rows) || !rows.length) return false;
@@ -945,31 +1019,72 @@ function toggleOutros(){
   $("#w_ponto_outro").hidden = S.h.ponto !== "__outro";
 }
 function mostrarGps(){
-  $("#gpsTxt").textContent = S.h.lat != null
-    ? `${S.h.lat.toFixed(6)}, ${S.h.lon.toFixed(6)}${S.h.gpsFonte === "ponto" ? " (do ponto de controle)" : S.h.gpsPrec ? ` (±${Math.round(S.h.gpsPrec)} m)` : ""}`
-    : "Sem coordenada";
+  // Rev. 10 · duas coordenadas: a do registro (calculada pelo km) e a do preenchimento (GPS do aparelho, só o admin vê)
+  const box = $("#gpsBox"); if (!box) return;
+  const f = (n) => Number(n).toFixed(6);
+  const reg = S.h.lat != null
+    ? `📍 <b>Coordenada do registro</b> (${S.h.gpsFonte === "km" ? "pelo km " + esc(S.h.km) : S.h.gpsFonte === "ponto" ? "do local cadastrado" : "registro antigo"})<br><span class="mono">${f(S.h.lat)}, ${f(S.h.lon)}</span> · calculada sozinha`
+    : `📍 <b>Coordenada do registro</b><br>Informe o km (ou escolha um local cadastrado com ponto no mapa) para calcular.`;
+  let pre = "";
+  if (PERFIL?.papel === "admin") {
+    const g = S.h.gpsPre;
+    const R = 6371, r = Math.PI / 180;
+    const d = g && S.h.lat != null ? (() => { const a = Math.sin((S.h.lat - g.lat) * r / 2) ** 2 + Math.cos(g.lat * r) * Math.cos(S.h.lat * r) * Math.sin((S.h.lon - g.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
+    const dt = d == null ? "" : d < 1 ? ` · a ${Math.round(d * 1000)} m do registro` : ` · a ${d.toFixed(d < 10 ? 1 : 0).replace(".", ",")} km do registro`;
+    pre = `<div class="gpre">📱 <b>Local do preenchimento</b> <small>(só o administrador vê)</small><br>${g ? `<span class="mono">${f(g.lat)}, ${f(g.lon)}</span>${g.prec ? ` (±${g.prec} m)` : ""}${dt}` : "Sem localização do aparelho (permissão negada ou indisponível)."}</div>`;
+  }
+  // Rev. 10: aviso se o local cadastrado escolhido fica longe do km digitado (exceções existem: só avisa)
+  let div = "";
+  const pt = (MODEL.pontos || []).find((x) => x.nome === S.h.ponto && (!x.lote || x.lote === S.h.projeto));
+  if (pt && S.h.gpsFonte === "km" && S.h.lat != null) {
+    let c = pt.lat != null ? [pt.lat, pt.lon] : null;
+    if (!c && pt.km && window.Eixo) { const q = Eixo.parse(pt.km); if (q && q.km >= Eixo.KMIN && q.km < Eixo.KMAX) c = Eixo.ponto(q.km, q.m); }
+    if (c) {
+      const r = Math.PI / 180, dk = 2 * 6371 * Math.asin(Math.sqrt(Math.sin((c[0] - S.h.lat) * r / 2) ** 2 + Math.cos(S.h.lat * r) * Math.cos(c[0] * r) * Math.sin((c[1] - S.h.lon) * r / 2) ** 2));
+      if (dk > 0.3) div = `<div class="gdiv">⚠ O km <b>${esc(S.h.km)}</b> fica a <b>${dk < 1 ? Math.round(dk * 1000) + " m" : dk.toFixed(1).replace(".", ",") + " km"}</b> do local <b>${esc(pt.nome)}</b>. Confira o km ou o local. Se o local for mesmo distante, siga normalmente: vale a coordenada do km.</div>`;
+    }
+  }
+  box.innerHTML = `<div class="greg">${reg}</div>${div}${pre}`;
+}
+function coordDoRegistro(){
+  const p = window.Eixo && Eixo.parse(S.h.km);
+  if (p && p.km >= Eixo.KMIN && p.km < Eixo.KMAX) { const c = Eixo.ponto(p.km, p.m); return { lat: c[0], lon: c[1], fonte: "km" }; }
+  const pt = (MODEL.pontos || []).find((x) => x.nome === S.h.ponto && x.lat != null && (!x.lote || x.lote === S.h.projeto));
+  return pt ? { lat: pt.lat, lon: pt.lon, fonte: "ponto" } : null;
+}
+function atualizarCoord(){
+  if (S.final && !S.editando) { mostrarGps(); return; }
+  const c = coordDoRegistro();
+  if (c || S.h.gpsFonte === "km" || S.h.gpsFonte === "ponto" || S.h.gpsFonte === "gps") {   // registro antigo sem km nem local fica como estava
+    const lat = c ? c.lat : null, lon = c ? c.lon : null;
+    if (S.h.lat !== lat || S.h.lon !== lon) { S.h.lat = lat; S.h.lon = lon; S.h.gpsFonte = c ? c.fonte : undefined; delete S.h.gpsPrec; salvar(); setTimeout(avisoObsProximas, 0); }
+  }
+  mostrarGps();
 }
 // Rev. 9: OBS em aberto num raio de 500 m do ponto capturado
 async function avisoObsProximas(){
   const box = $("#obsPerto"); if (!box || !sb || !navigator.onLine || S.h.lat == null || S.final) return;
   try {
     const d = 0.006; // ~650 m, filtro grosso no banco; o raio exato é calculado aqui
-    const { data } = await sb.from("vw_nao_conformidades").select("id,codigo,lv_id,descricao,lat,lon,status,tipo").eq("teste", MODO_TESTE).eq("tipo", "NC")
+    const { data } = await sb.from("vw_nao_conformidades").select("id,codigo,lv_id,descricao,lat,lon,status,tipo,km,local").eq("teste", MODO_TESTE).eq("tipo", "NC")
       .in("status", ["Aberta", "Em atendimento"]).gte("lat", S.h.lat - d).lte("lat", S.h.lat + d).gte("lon", S.h.lon - d).lte("lon", S.h.lon + d).limit(200);
     const R = 6371000, r = Math.PI / 180;
     const dist = (x) => { const dLa = (x.lat - S.h.lat) * r, dLo = (x.lon - S.h.lon) * r; const h = Math.sin(dLa/2)**2 + Math.cos(S.h.lat*r)*Math.cos(x.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
     const perto = (data || []).filter((x) => x.lv_id !== S.id).map((x) => ({ ...x, m: dist(x) })).filter((x) => x.m <= 500).sort((a, b) => a.m - b.m);
     if (!perto.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.innerHTML = `⚠ Há <b>${perto.length} OBS em aberto</b> a até 500 m daqui (a mais próxima a ${Math.round(perto[0].m)} m). <a href="index.html?perto=1#/obs">Ver no painel</a> para verificar a regularização ou reinspecionar a LVI de origem.`;
+    const kmTxt = (x) => { if (x.km) return "km " + esc(x.km); const m = String(x.local || "").match(/km\s*\d+(\s*\+\s*\d+)?/i); return m ? esc(m[0].replace(/\s+/g, " ")) : "sem km"; };
+    const dTxt = (m) => m < 1000 ? `a ${Math.round(m)} m` : `a ${(m / 1000).toFixed(1).replace(".", ",")} km`;
+    const lista = perto.slice(0, 5).map((x) => `<li><b>${esc(String(x.codigo).split("_")[0])}</b> · ${kmTxt(x)} · ${dTxt(x.m)}</li>`).join("");
+    box.innerHTML = `⚠ Há <b>${perto.length} OBS em aberto</b> a até 500 m ${S.h.gpsFonte === "km" ? "do km " + esc(S.h.km) : "deste registro"}:<ul class="obsp">${lista}</ul>${perto.length > 5 ? `<small>e mais ${perto.length - 5}.</small> ` : ""}<a href="index.html?perto=${S.h.lat.toFixed(6)},${S.h.lon.toFixed(6)},${encodeURIComponent(S.h.gpsFonte === "km" ? S.h.km : "")}#/obs">Ver no painel</a> para verificar a regularização ou reinspecionar a LVI de origem.`;
   } catch (e) { console.warn(e); }
 }
 function capturarGps(){
-  if (!navigator.geolocation) { $("#gpsTxt").textContent = "GPS indisponível neste navegador"; return; }
-  $("#gpsTxt").textContent = "Obtendo posição…";
+  // Rev. 10: localização do aparelho, capturada sozinha ao abrir; não muda a coordenada do registro
+  if (!navigator.geolocation || (S.final && !S.editando)) return;
   navigator.geolocation.getCurrentPosition(
-    (p) => { S.h.lat = p.coords.latitude; S.h.lon = p.coords.longitude; S.h.gpsPrec = p.coords.accuracy; S.h.gpsFonte = "gps"; mostrarGps(); salvar(); window.KmPicker && KmPicker.sugerirPeloGps(); avisoObsProximas(); },
-    () => { $("#gpsTxt").textContent = "Não foi possível obter o GPS (verifique a permissão de localização)"; },
+    (p) => { S.h.gpsPre = { lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) || null, em: new Date().toISOString() }; salvar(); mostrarGps(); window.KmPicker && KmPicker.sugerirPeloGps(); },
+    () => { mostrarGps(); },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
   );
 }
@@ -1043,7 +1158,7 @@ function montarGrupos(){
         <div class="q" id="q${k.replace(".","_")}">
           <div class="t"><span class="n">${k}</span><span>${esc(t)}</span></div>
           <div class="vrf" id="v${k.replace(".","_")}"></div>
-          <div class="seg">${["C","NC","NA","CI"].map((v) => `<button type="button" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>
+          <div class="seg">${["C","NC","NA","CI","NI"].map((v) => `<button type="button" data-k="${k}" data-v="${v}" title="${({ C: "Conforme", NC: "Não conforme: gera OBS", NA: "Não aplicável", CI: "Correção imediata", NI: "Não inspecionado" })[v]}">${v === "NC" ? "OBS" : v}</button>`).join("")}</div>
           <div class="gh" id="g${k.replace(".","_")}"></div>
           <div class="detw" id="d${k.replace(".","_")}"></div>
         </div>`; }).join("")}
@@ -1066,8 +1181,7 @@ function montarGrupos(){
   });
   ITENS.forEach((i) => pintar(i.k));
   montarTemas();
-  const primeiroAberto = MODEL.grupos.findIndex((_, gi) => temaAtivo(gi) && ITENS.some((i) => i.g === gi && !S.r[i.k]?.v));
-  const det = wrap.querySelector(`details[data-g="${Math.max(0, primeiroAberto)}"]`); if (det) det.open = true;
+  // Rev. 10: todos os temas começam recolhidos
 }
 function pintar(k){
   const r = S.r[k] || {}; const k_ = k.replace(".","_"); const vs = verifsDo(k);
@@ -1078,7 +1192,7 @@ function pintar(k){
   const vb = document.getElementById("v" + k_); if (vb) { vb.innerHTML = vs.map(([v, i]) => htmlVerif(v, i)).join(""); ligarVerif(vb); }
   const gb = document.getElementById("g" + k_); if (gb) gb.innerHTML = ghostHTML(k);
   const d = document.getElementById("d" + k_);
-  if (r.mantida) d.innerHTML = `<div class="det"><b>OBS mantida (${esc(r.mantidaCod || "")}).</b> A resposta fica NC e a OBS anterior continua em aberto, com o registro desta verificação. Não é criada OBS nova.</div>`;
+  if (r.mantida) d.innerHTML = `<div class="det"><b>OBS mantida (${esc(r.mantidaCod || "")}).</b> A resposta fica OBS e a OBS anterior continua em aberto, com o registro desta verificação. Não é criada OBS nova.</div>`;
   else if (r.v === "NC") d.innerHTML = detNC(k, r);
   else if (r.v === "CI") d.innerHTML = detCI(k, r);
   else if (okOutros(k, r)) d.innerHTML = detOK(k, r);
@@ -1092,7 +1206,7 @@ function campoTxt(k, campo, rot, req, val, area){
   const ant = S.g?.[k]?.[campo];   // reinspeção: texto da LVI anterior aparece em cinza
   const ph = ant ? ` placeholder="${esc("Na LVI anterior: " + ant)}"` : "";
   const cop = ant ? `<button type="button" class="lnk" data-copiar="${campo}">usar o texto anterior</button>` : "";
-  return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ""}${cop}${area ? `<textarea data-c="${campo}"${ph}>${esc(val)}</textarea>` : `<input data-c="${campo}" value="${esc(val)}"${ph}>`}</label>`;
+  return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ""}${cop}${area ? `<textarea maxlength="4000" data-c="${campo}"${ph}>${esc(val)}</textarea>` : `<input data-c="${campo}" value="${esc(val)}"${ph}>`}</label>`;
 }
 function blocoFotos(k, campo, rot, req){
   return `<label class="f">${rot}${req ? ' <span class="req">*</span>' : ' <span class="hint">(opcional)</span>'}</label>
@@ -1246,7 +1360,7 @@ function htmlVerif(v, i){
     <div class="vd">“${esc(v.descricao || "")}”${v.sugestao ? `<br><small>Recomendação: ${esc(v.sugestao)}</small>` : ""}</div>
     <div class="seg vseg">${SIT_V.map(([k, l]) => `<button type="button" data-vs="${k}" class="${sit === k ? "on" : ""}">${l}</button>`).join("")}</div>
     ${sit ? `<div class="miss"></div>
-      <label class="f">${sit === "regularizada" ? "Como foi regularizada" : "O que foi verificado"} <span class="req">*</span><textarea data-vc="texto">${esc(v.texto || "")}</textarea></label>
+      <label class="f">${sit === "regularizada" ? "Como foi regularizada" : "O que foi verificado"} <span class="req">*</span><textarea maxlength="4000" data-vc="texto">${esc(v.texto || "")}</textarea></label>
       ${sit !== "regularizada" ? `<div class="row2">
         <label class="f">Nova criticidade <span class="hint">(opcional)</span><select data-vc="grav"><option value="">Manter (${esc(v.gravidade || "—")})</option>${GRAV.map((g) => `<option${g === v.grav ? " selected" : ""}>${g}</option>`).join("")}</select></label>
         <label class="f">Novo prazo (dias) <span class="hint">(opcional)</span><input data-vc="prazo" type="number" min="0" inputmode="numeric" value="${esc(v.prazo ?? "")}"></label></div>` : ""}
@@ -1301,7 +1415,7 @@ function montarReinsp(){
     const todas = S.verif || [], outras = todas.map((v, i) => [v, i]).filter(([v]) => !v.item), nItem = todas.length - outras.length;
     c.hidden = false;
     c.innerHTML = `<h2>🔁 Reinspeção</h2>
-      <p class="hint">Base: <b>${esc(S.base.codigo)}</b> (${dataBR(S.base.data)}) · Local: <b>${esc(S.base.local || "")}</b>. As respostas da LVI anterior aparecem em <span class="ghtxt">cinza</span>: confirme com “Manter” (ou “Manter as respostas C/NA deste tema”) ou responda de novo. Nas NC e CI, escreva o texto de novo (o anterior aparece como referência) e anexe fotos novas.</p>
+      <p class="hint">Base: <b>${esc(S.base.codigo)}</b> (${dataBR(S.base.data)}) · Local: <b>${esc(S.base.local || "")}</b>. As respostas da LVI anterior aparecem em <span class="ghtxt">cinza</span>: confirme com “Manter” (ou “Manter as respostas C/NA deste tema”) ou responda de novo. Nas OBS e CI, escreva o texto de novo (o anterior aparece como referência) e anexe fotos novas.</p>
       <p class="hint">${todas.length ? `<b>${todas.length} OBS em aberto neste local</b> para verificar${nItem ? ` (${nItem} dentro das perguntas da LV)` : ""}. Para cada uma, marque Regularizada, Persiste ou Parcial, descreva e anexe foto.` : "Nenhuma OBS em aberto neste local."}</p>
       ${outras.length ? `<h3 class="sub">OBS em aberto fora das perguntas da LV (registros avulsos)</h3>${outras.map(([v, i]) => htmlVerif(v, i)).join("")}` : ""}`;
     ligarVerif(c);
@@ -1367,7 +1481,7 @@ async function abrirReinspecao(baseId){
     novo.alterado = new Date().toISOString();
     S = novo; ls.set(STORE_KEY, S); limpar(); location.reload();
   } catch (e) {
-    alert("Não foi possível iniciar a reinspeção: " + (e.message || e));
+    alert("Não foi possível iniciar a reinspeção: " + (amigavel(e)));
     limpar(); $("#saved").textContent = "";
   }
 }
@@ -1422,9 +1536,17 @@ function abrirFinalizar(){
   const errs = validar(); const c = contagens();
   const sh = $("#sheet");
   if (S.final && !S.editando) { abrirConcluida(); return; }
+  if (semAlteracao()) {   // reaberta e nada mudou: não há o que concluir de novo
+    sh.innerHTML = `<h3>Nenhuma alteração</h3><p>A LV <b>${esc(S.final.codigo)}</b> foi reaberta, mas nada mudou desde a conclusão. Ela continua como está no banco, sem nova revisão e sem novo e-mail.</p>
+      <div class="actions"><button class="btn" id="mSairEd" type="button">Voltar ao painel</button><button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button></div>`;
+    $("#modal").classList.add("open");
+    $("#mFechar").onclick = () => $("#modal").classList.remove("open");
+    $("#mSairEd").onclick = () => { S.editando = false; ls.set(STORE_KEY, S); location.href = "index.html"; };
+    return;
+  }
   mostrarFaltas = errs.length > 0; marcarSemResposta();
   sh.innerHTML = `<h3>Concluir LV</h3>
-    <div class="counts"><div><b>${c.C}</b><span>C</span></div><div><b>${c.CI}</b><span>CI</span></div><div><b>${c.NC}</b><span>NC</span></div><div><b>${c.NA}</b><span>NA</span></div><div class="pct"><b>${fmtPct(conformidade(c))}</b><span>Conform.</span></div></div>
+    <div class="counts"><div><b>${c.C}</b><span>C</span></div><div><b>${c.CI}</b><span>CI</span></div><div><b>${c.NC}</b><span>OBS</span></div><div><b>${c.NA}</b><span>NA</span></div>${c.NI ? `<div><b>${c.NI}</b><span>NI</span></div>` : ""}<div class="pct"><b>${fmtPct(conformidade(c))}</b><span>Conform.</span></div></div>
     ${errs.length ? `<p><b>A LV ainda não pode ser concluída.</b> Complete os itens abaixo (toque para ir até o item). O rascunho continua salvo.</p><ul class="errs">${errs.map((x) => `<li><a data-ir="${esc(x.k)}">${esc(x.t)}</a></li>`).join("")}</ul>
       <div class="actions">${errs.some((x) => x.k !== "cab") ? `<button class="btn" id="mIr" type="button">Ir para o primeiro item pendente</button>` : ""}<button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button><button class="btn sec" type="button" data-irinicio>Voltar ao painel</button></div>`
     : `<label class="f">Número da aplicação (#)<input id="mNum" type="number" min="1" inputmode="numeric" value="${S.final?.num || proximoNumeroLocal()}"></label>
@@ -1435,7 +1557,7 @@ function abrirFinalizar(){
         <button class="btn" id="mGerar" type="button">📤 Concluir e compartilhar PDF</button>
         <div style="display:flex;gap:8px"><button class="btn sec" id="mGerarPdf" type="button" style="flex:1">⬇ Concluir e baixar PDF</button><button class="btn sec" id="mGerarWord" type="button" style="flex:1">📄 Concluir e baixar Word</button></div>
         <button class="btn sec" id="mFechar" type="button">Voltar ao preenchimento</button>
-        <button class="btn sec" type="button" data-irinicio>Voltar ao painel (fica como rascunho)</button>
+        <button class="btn sec" type="button" data-irinicio>${vazio(S) ? "Voltar ao painel" : "Voltar ao painel (fica como rascunho)"}</button>
       </div><p class="hint" id="mMsg"></p>`}`;
   $("#modal").classList.add("open");
   $("#mFechar").onclick = () => $("#modal").classList.remove("open");
@@ -1479,7 +1601,7 @@ async function gerarECompartilhar(n, num, modo = "share"){
   try {
     const codigo = codigoLV(n, num);
     const _ant = S.final || JA_ENVIADO, _mudou = !!(_ant && S.alterado && S.alterado > (_ant.em || "")); const _rev = { emitida: _ant?.emitida || (_ant?.em ? new Date(_ant.em).toLocaleDateString("sv-SE") : hojeISO()), rev: (_ant?.rev || 0) + (_mudou ? 1 : 0), revisada: _mudou ? hojeISO() : _ant?.revisada };
-    S.final = { n, num, codigo, em: new Date().toISOString(), dono: S.final?.dono || PERFIL?.id, ..._rev }; S.editando = false; ls.set(STORE_KEY, S);
+    S.final = { n, num, codigo, em: new Date().toISOString(), dono: S.final?.dono || PERFIL?.id, ..._rev }; S.editando = false; S.final.dig = digitalLV(); ls.set(STORE_KEY, S); registrarLocalNovo();
     aplicarTrava();
     const blob = await gerarPDF(codigo);
     const nome = nomePdf(codigo);
@@ -1506,14 +1628,14 @@ async function gerarECompartilhar(n, num, modo = "share"){
     msg.innerHTML = base + (env.ok ? " <b style='color:var(--c)'>✓ Registrada no banco de dados.</b>" : ` <b style='color:var(--nc)'>⚠ Não enviada ao banco: ${esc(env.msg)}</b> Use “Enviar ao banco” na faixa verde.`);
     const acts = btn.parentElement;
     if (!$("#mNova")) {
-      acts.insertAdjacentHTML("beforeend", `<button class="btn sec" id="mWord" type="button">📄 Baixar em Word</button><button class="btn sec" id="mNova" type="button">Aplicar outra LV</button><button class="btn sec" id="mBaixar" type="button">Baixar o PDF de novo</button>`);
+      acts.insertAdjacentHTML("beforeend", `<div style="display:flex;gap:8px"><button class="btn sec" id="mBaixar" type="button" style="flex:1">⬇ Baixar PDF</button><button class="btn sec" id="mWord" type="button" style="flex:1">📄 Baixar Word</button></div><button class="btn sec" id="mNova" type="button">Aplicar outra LV</button>`);
       $("#mBaixar").onclick = () => baixar(blob, nome);
       $("#mWord").onclick = (e) => baixarWord(e.currentTarget);
       $("#mNova").onclick = novaLV;
     }
     const fe = $("#mFechar"); if (fe) { fe.textContent = "Voltar ao painel"; fe.onclick = voltarPainel; acts.appendChild(fe); }
   } catch (e) {
-    msg.textContent = "Erro ao gerar o PDF: " + (e.message || e);
+    msg.textContent = "Erro ao gerar o PDF: " + (amigavel(e));
   } finally { btn.disabled = false; ["#mGerarPdf", "#mGerarWord"].forEach((s) => { const b = $(s); if (b) b.disabled = false; }); }
 }
 function baixar(blob, nome){
@@ -1546,7 +1668,8 @@ async function novaLV(){
 /* ---------- rascunhos ---------- */
 function rascunhos(){ return ls.get(DRAFTS_KEY) || []; }
 // vazia = nada além do padrão (todas NA, sem textos nem fotos)
-function vazio(st){ if (st?.base) return false; return !st || (!Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !st.h.km && !st.h.resp); }
+// Rev. 10: só conta como iniciada se o inspetor preencheu algo (km vindo sozinho do GPS não conta)
+function vazio(st){ if (st?.base) return false; return !st || (!Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length) && !st.h.obs?.trim() && !st.h.atividade && !st.h.ponto && !(st.h.km && st.h.kmOrigem !== "gps") && !st.h.resp && !st.h.sentido); }
 function fotosDe(st){ return (st.verif || []).flatMap((v) => v.fotos || []).concat(fotosDeR(st)); }
 function fotosDeR(st){ return Object.values(st.r || {}).flatMap((r) => [...(r.fotos || []), ...(r.fotos2 || [])]); }
 function resumo(st){
@@ -1653,7 +1776,7 @@ async function importarRascunho(file){
     const o = lerRascunhoDeTexto(await file.text());
     if (!o) { alert("Este arquivo não contém rascunho de LV (é a LV em branco?)."); return; }
     await aplicarRascunho(o, false);
-  } catch (e) { alert("Não foi possível ler o arquivo: " + (e.message || e)); }
+  } catch (e) { alert("Não foi possível ler o arquivo: " + (amigavel(e))); }
 }
 
 /* ---------- LV concluída ---------- */
@@ -1689,10 +1812,14 @@ function abrirConcluida(){
   $("#mWord").onclick = (e) => baixarWord(e.currentTarget);
   $("#mGerar").onclick = () => gerarECompartilhar(S.final.n, S.final.num);
 }
+// Rev. 10: impressão digital do conteúdo, para saber se houve alteração depois da conclusão
+function digitalLV(){ const t = JSON.stringify({ h: S.h, r: S.r, fora: S.fora || [], v: S.verif || null }); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return String(x >>> 0); }
+function semAlteracao(){ return !!(S.final && S.editando && S.final.dig && S.final.dig === digitalLV()); }
 function podeReabrir(){ return !S.final?.sync?.ok || PERFIL?.papel === "admin" || !S.final.dono || S.final.dono === PERFIL?.id; }
 function reabrir(){
   if (!podeReabrir()) { alert("Esta LV é de outro inspetor. Só o autor ou o administrador podem alterá-la."); return; }
   if (!confirm(`Reabrir a LV ${S.final.codigo} para correção? Ela volta a ser rascunho e precisa ser concluída de novo. O código continua o mesmo.`)) return;
+  if (!S.final.dig) S.final.dig = digitalLV();   // conteúdo no momento da reabertura = o que está concluído
   S.editando = true; ls.set(STORE_KEY, S); location.reload();
 }
 
@@ -1740,6 +1867,8 @@ function aplicarPerfil(){
   if (!S.final && PERFIL.nome && S.h.inspetor !== PERFIL.nome) { S.h.inspetor = PERFIL.nome; el.value = PERFIL.nome; salvar(); }
   carregarListas();
   aplicarTrava();
+  // Rev. 10: LV reaberta (pelo Painel ou por "Reabrir"): guarda a impressão do conteúdo para reconhecer "nenhuma alteração"
+  if (S.final && S.editando && !S.final.dig) { S.final.dig = digitalLV(); ls.set(STORE_KEY, S); }
   if (new URLSearchParams(location.search).get("editar")) abrirParaEdicao(new URLSearchParams(location.search).get("editar"));
   else if (new URLSearchParams(location.search).get("lote")) abrirLote();
   else if (new URLSearchParams(location.search).get("reinspecao")) abrirReinspecao(new URLSearchParams(location.search).get("reinspecao"));
@@ -1749,18 +1878,57 @@ $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!sb) { mostrarLogin(SUPABASE_URL.startsWith("COLE") ? "Banco de dados ainda não configurado." : "Sem conexão com o banco. Verifique a internet e recarregue a página."); return; }
   const btn = $("#lBtn"); btn.disabled = true; $("#lMsg").textContent = "Entrando…";
-  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
+  const { data, error, msg } = await Nuvem.entrarComSenha(sb, $("#lEmail").value, $("#lSenha").value);   // Rev. 10: bloqueio após 3 tentativas
   btn.disabled = false;
-  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
+  if (error) { $("#lMsg").textContent = msg + (/bloqueado/.test(msg) ? " (na tela inicial do app)" : ""); return; }
   $("#lSenha").value = "";
   await carregarPerfil(data.user);
 });
-$("#btnUser").addEventListener("click", async () => {
-  const pend = S.final && !S.final.sync?.ok;
-  if (!confirm(`Conectado como ${PERFIL.nome} (${PERFIL.email}).${pend ? "\n\nATENÇÃO: a LV concluída ainda não foi enviada ao banco. Ela continua guardada neste aparelho e será enviada quando alguém entrar de novo." : ""}\n\nSair?`)) return;
+/* Rev. 10 · menu do usuário igual ao do Painel; ao sair com preenchimento, pergunta se salva como rascunho */
+function preenchendo(){ return !(S.final && !S.editando) && !vazio(S) && !(S.editando && S.final?.dig && (typeof semAlteracao === "function" ? semAlteracao() : (typeof digitalIA === "function" && S.final.dig === digitalIA()))); }
+function perguntarSaida(seguir){
+  if (!preenchendo()) { seguir(); return; }
+  const pend = S.final && !S.final.sync?.ok;   // concluída e ainda não enviada: não pode descartar
+  const ov = document.createElement("div"); ov.className = "pergSaida";
+  ov.innerHTML = `<div class="cx"><h3>Salvar como rascunho?</h3>
+    <p>${S.editando ? "Você alterou esta LVI já emitido." : "Você começou a preencher esta LVI."} ${pend ? "Ele ainda não foi enviado ao banco, então fica guardado neste aparelho." : `Se não salvar, ${S.editando ? "as alterações serão descartadas (o registro emitido continua como estava)" : "o preenchimento e as fotos serão apagados"}.`}</p>
+    <div class="bt"><button type="button" class="btn" data-r="sim">Salvar rascunho e sair</button>${pend ? "" : `<button type="button" class="btn sec perigo" data-r="nao">Não salvar</button>`}<button type="button" class="btn sec" data-r="cont">Continuar preenchendo</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click", async (e) => {
+    const r = e.target.closest("[data-r]")?.dataset.r; if (!r && e.target !== ov) return;
+    ov.remove(); if (!r || r === "cont") return;
+    if (r === "sim") { try { salvar(); } catch {} seguir(); return; }
+    if (!confirm(S.editando ? "Descartar as alterações deste registro?" : "Apagar este preenchimento, inclusive as fotos?")) return;
+    try { await descartarPreenchimento(); } catch {}
+    seguir();
+  });
+}
+async function descartarPreenchimento(){
+  const ids = [];
+  if (S.r) for (const r of Object.values(S.r)) ids.push(...(r.fotos || []), ...(r.fotos2 || []));
+  if (S.a) for (const a of S.a) ids.push(...(a.fotos || []), ...(a.fotos2 || []));
+  if (!S.editando) for (const id of ids) { try { await fotoDel(id); } catch {} }   // na edição, as fotos são as do registro emitido
+  S = novoEstado(); ls.set(STORE_KEY, S);
+}
+async function sairDoApp(){
   try { await sb?.auth.signOut(); } catch {}
-  ls.del("lvsst_perfil"); PERFIL = null; location.reload();
+  ls.del("lvsst_perfil"); PERFIL = null; location.href = "index.html";
+}
+$("#btnUser").addEventListener("click", (e) => {
+  e.stopPropagation(); const m = $("#menuUsr");
+  $("#muWho").innerHTML = `${esc(PERFIL?.nome || "")}<br>${esc(PERFIL?.email || "")}`;
+  $("#muEmails").hidden = !["admin", "inspetor"].includes(PERFIL?.papel);
+  m.hidden = !m.hidden;
 });
+document.addEventListener("click", (e) => { const m = $("#menuUsr"); if (!m.hidden && !e.target.closest("#menuUsr")) m.hidden = true; });
+$("#menuUsr").addEventListener("click", (e) => {
+  const ir = e.target.closest("[data-ir]")?.dataset.ir; if (!ir) return;
+  $("#menuUsr").hidden = true;
+  if (ir === "sair") perguntarSaida(() => { if (confirm(`Sair do usuário ${PERFIL?.nome || ""}?`)) sairDoApp(); });
+  else perguntarSaida(() => { location.href = "index.html" + (ir === "painel" ? "?v=" + Date.now() : "?abrir=" + ir); });
+});
+// "Início" no topo também pergunta
+document.querySelector("header .home")?.addEventListener("click", (e) => { e.preventDefault(); perguntarSaida(() => { location.href = "index.html?v=" + Date.now(); }); });
 
 /* ---------- envio ao banco de dados ---------- */
 function nomePdf(codigo){ return codigo + ".pdf"; }
@@ -1838,7 +2006,7 @@ async function enviarLote(sel, pendente){
         await LVWord.carregarScript(LIB_ZIP);
         const z = new JSZip(); feitos.forEach((f) => z.file(nomePdf(f.codigo).replace(/[#\\/:*?"<>|]/g, ""), f.blob));
         baixar(await z.generateAsync({ type: "blob" }), `LVs_${new Date().toISOString().slice(0, 10)}.zip`);
-      } catch (e) { alert(e.message || e); }
+      } catch (e) { alert(amigavel(e)); }
     };
   }
 }
@@ -1874,7 +2042,7 @@ async function baixarWord(btn){
   if (!S.final) return;
   const txt = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "Gerando Word…"; }
   try { const blob = await LVWord.gerar(await dadosWord(S.final.codigo)); baixar(blob, S.final.codigo.replace(/^#/, "") + ".docx"); }
-  catch (e) { alert("Não foi possível gerar o Word: " + (e.message || e)); }
+  catch (e) { alert("Não foi possível gerar o Word: " + (amigavel(e))); }
   finally { if (btn) { btn.disabled = false; btn.textContent = txt; } }
 }
 function chavePdf(codigo){ return codigo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+/, "") + ".pdf"; }
@@ -1930,7 +2098,8 @@ function msgErro(e){
   if (/failed to fetch|network|load failed|aborted|timeout/i.test(m)) return navigator.onLine ? "o envio foi interrompido (a conexão caiu no meio do envio)." : "sem internet. Será enviada quando a conexão voltar.";
   if (/LV_BLOQUEADA/.test(m)) return "esta LV é de outro inspetor; só o autor ou o administrador podem alterá-la.";
   if (/jwt|session/i.test(m)) return "a sessão expirou. Saia e entre de novo.";
-  return m;
+  window.Nuvem?.registrarErro?.(m, [e?.code, e?.details, e?.hint].filter(Boolean).join("\n"));   // Rev. 10: detalhe técnico vai para o registro
+  return "não foi possível concluir o envio. O detalhe foi registrado para correção.";
 }
 let enviando = false;
 // Rev. 9: andamento do envio (fotos, PDF, banco) e novas tentativas automáticas quando a conexão cai no meio
@@ -1976,6 +2145,7 @@ async function enviarAoBanco(pdfBlob){
     relatarEnvio("Gravando no banco de dados…");
     const { error } = await sb.rpc("registrar_lv", { p: montarPayload(pdfPath, caminho) });
     if (error) throw error;
+    if (S.h.gpsPre) sb.rpc("gravar_gps_preenchimento", { p_lv: S.id, p_lat: S.h.gpsPre.lat, p_lon: S.h.gpsPre.lon, p_prec: S.h.gpsPre.prec, p_em: S.h.gpsPre.em }).then(() => {}, () => {});   // Rev. 10
     S.final.sync = { ok: true, em: new Date().toISOString() };
     if (!LOTE_ATIVO) ls.set(STORE_KEY, S);
     return { ok: true };
@@ -2047,7 +2217,7 @@ async function abrirParaEdicao(id){
     ls.set(STORE_KEY, S);
     limparUrl(); location.reload();
   } catch (e) {
-    alert("Não foi possível abrir a LV para edição: " + (e.message || e));
+    alert("Não foi possível abrir a LV para edição: " + (amigavel(e)));
     limparUrl(); $("#saved").textContent = "";
   }
 }
@@ -2107,21 +2277,21 @@ async function gerarPDF(codigo){
   }
   font(10.5, "bold"); pdf.text("Resultado da inspeção", M, y); font(8, "normal", [140,140,145]); pdf.text(`${ATIVOS().length} itens`, M + 44, y); y += 3;
   const bw = (CW - 4*3) / 5;
-  [[c.C,"C · Conforme"],[c.CI,"CI · Correção imediata"],[c.NC,"NC · Não conforme"],[c.NA,"NA · Não aplicável"],[fmtPct(conformidade(c)),"Conformidade"]].forEach(([v, t], i) => {
+  [[c.C,"C · Conforme"],[c.CI,"CI · Correção imediata"],[c.NC,"OBS · Não conforme"],[c.NA,"NA · Não aplicável"],[fmtPct(conformidade(c)),"Conformidade"]].forEach(([v, t], i) => {
     const x = M + i*(bw + 3); const dark = i === 4;
     if (dark) { pdf.setFillColor(29,29,31); pdf.rect(x, y, bw, 15, "F"); } else { pdf.setDrawColor(221,221,224); pdf.setLineWidth(0.25); pdf.rect(x, y, bw, 15); }
     font(14, "bold", dark ? [255,255,255] : [29,29,31]); pdf.text(String(v), x + bw/2, y + 7.5, { align: "center" });
     font(6.5, "normal", dark ? [200,200,200] : [110,110,115]); pdf.text(t, x + bw/2, y + 12, { align: "center" });
   });
   y += 19;
-  font(7, "normal", [140,140,145]); pdf.text("Conformidade = (C + 0,5 × CI) ÷ (C + CI + NC) × 100. CI vale meio ponto; itens NA não entram no cálculo.", M, y); y += 5;
+  font(7, "normal", [140,140,145]); pdf.text("Conformidade = (C + 0,5 × CI) ÷ (C + CI + OBS) × 100. CI vale meio ponto; itens NA e NI não entram no cálculo.", M, y); y += 5;
   y += 2;
   // legenda
   const pill = (v, x, yy) => {
-    const cor = { C:[[227,244,230],[27,110,45]], NC:[[198,40,40],[255,255,255]], NA:[[236,236,238],[110,110,115]], CI:[[255,241,204],[138,90,0]] }[v];
-    pdf.setFillColor(...cor[0]); pdf.roundedRect(x, yy - 3.2, 10, 4.4, 0.8, 0.8, "F"); font(7, "bold", cor[1]); pdf.text(v, x + 5, yy, { align: "center" });
+    const cor = { C:[[227,244,230],[27,110,45]], NC:[[198,40,40],[255,255,255]], NA:[[236,236,238],[110,110,115]], CI:[[255,241,204],[138,90,0]], NI:[[231,236,251],[59,91,219]] }[v];
+    pdf.setFillColor(...cor[0]); pdf.roundedRect(x, yy - 3.2, 10, 4.4, 0.8, 0.8, "F"); font(7, "bold", cor[1]); pdf.text(v === "NC" ? "OBS" : v, x + 5, yy, { align: "center" });
   };
-  let lx = M; [["C","Conforme"],["CI","Correção imediata"],["NC","Não conforme (OBS)"],["NA","Não aplicável"]].forEach(([v, t]) => { pill(v, lx, y + 1); font(7.5, "normal", [110,110,115]); pdf.text(t, lx + 12, y + 1); lx += 14 + pdf.getTextWidth(t) + 4; });
+  let lx = M; [["C","Conforme"],["CI","Correção imediata"],["NC","Não conforme"],["NA","Não aplicável"],["NI","Não inspecionado"]].forEach(([v, t]) => { pill(v, lx, y + 1); font(7.5, "normal", [110,110,115]); pdf.text(t, lx + 12, y + 1); lx += 14 + pdf.getTextWidth(t) + 4; });
   y += 7;
 
   let nObs = 0;
@@ -2197,20 +2367,22 @@ async function gerarPDF(codigo){
   for (let gi = 0; gi < MODEL.grupos.length; gi++) {
     if (!temaAtivo(gi)) continue;
     const [g] = MODEL.grupos[gi]; const its = ITENS.filter((i) => i.g === gi);
-    const cg = { C:0, NC:0, NA:0, CI:0 }; its.forEach((i) => cg[S.r[i.k].v]++);
-    // Rev. 9: tema com todas as perguntas NA sai recolhido, só com a faixa do nome e o selo NA
-    if (its.length && cg.NA === its.length && !its.some((i) => S.r[i.k].mantida) && !vpdf.some((v) => its.some((i) => i.k === v.item))) {
+    const cg = { C:0, NC:0, NA:0, CI:0, NI:0 }; its.forEach((i) => cg[S.r[i.k].v]++);
+    // Rev. 9/10: tema só com NA e/ou NI sai recolhido, com a faixa do nome e o selo (NA, NI ou NA/NI)
+    if (its.length && cg.NA + cg.NI === its.length && !its.some((i) => S.r[i.k].mantida) && !vpdf.some((v) => its.some((i) => i.k === v.item))) {
       garante(10);
       pdf.setFillColor(244,244,246); pdf.rect(M, y - 0.5, CW, 7.5, "F");
       font(9.5, "bold", [110,110,115]); pdf.text(`${gi+1}. ${g}`, M + 2, y + 4.3);
-      font(7, "normal", [140,140,145]); pdf.text(`${its.length} pergunta${its.length > 1 ? "s" : ""} não aplicáve${its.length > 1 ? "is" : "l"} · itens recolhidos`, W - M - 15, y + 4.3, { align: "right" });
-      pdf.setFillColor(110,110,115); pdf.roundedRect(W - M - 12, y + 1.1, 10, 4.4, 0.8, 0.8, "F"); font(7, "bold", [255,255,255]); pdf.text("NA", W - M - 7, y + 4.3, { align: "center" });
+      const n_ = its.length, txtR = !cg.NI ? `${n_} pergunta${n_ > 1 ? "s" : ""} não aplicáve${n_ > 1 ? "is" : "l"}` : !cg.NA ? `${n_} pergunta${n_ > 1 ? "s" : ""} não inspecionada${n_ > 1 ? "s" : ""}` : `${cg.NA} NA · ${cg.NI} NI`;
+      const selo = !cg.NI ? "NA" : !cg.NA ? "NI" : "NA/NI", sw = selo.length > 2 ? 14 : 10;
+      font(7, "normal", [140,140,145]); pdf.text(`${txtR} · itens recolhidos`, W - M - sw - 3, y + 4.3, { align: "right" });
+      pdf.setFillColor(...(cg.NI ? [59,91,219] : [110,110,115])); pdf.roundedRect(W - M - sw - 2, y + 1.1, sw, 4.4, 0.8, 0.8, "F"); font(7, "bold", [255,255,255]); pdf.text(selo, W - M - 2 - sw / 2, y + 4.3, { align: "center" });
       y += 9.5;
       continue;
     }
     { const r0 = S.r[its[0]?.k] || {}; garante((r0.v === "NC" || r0.v === "CI") ? 14 + 40 + ((r0.fotos || []).length ? 50 : 0) : 14); }   // não deixa o título do tema sozinho no fim da página
     font(9.5, "bold"); pdf.text(`${gi+1}. ${g}`, M, y + 3);
-    font(7, "normal", [140,140,145]); pdf.text(`C ${cg.C} · CI ${cg.CI} · NC ${cg.NC} · NA ${cg.NA}`, W - M, y + 3, { align: "right" });
+    font(7, "normal", [140,140,145]); pdf.text(`C ${cg.C} · CI ${cg.CI} · OBS ${cg.NC} · NA ${cg.NA}${cg.NI ? " · NI " + cg.NI : ""}`, W - M, y + 3, { align: "right" });
     y += 5; pdf.setDrawColor(29,29,31); pdf.setLineWidth(0.4); pdf.line(M, y, W - M, y); y += 1;
     for (const it of its) {
       const r = S.r[it.k];
@@ -2293,7 +2465,7 @@ async function gerarPDF(codigo){
   const tot = pdf.getNumberOfPages();
   for (let p = 1; p <= tot; p++) { pdf.setPage(p);
     if (MODO_TESTE) { try { pdf.setGState(new pdf.GState({ opacity: 0.13 })); } catch {} font(110, "bold", [198,40,40]); pdf.text("TESTE", 52, 205, { angle: 35 }); try { pdf.setGState(new pdf.GState({ opacity: 1 })); } catch {} }
-    font(7, "normal", [140,140,145]); pdf.text(`${codigo} · Rev. ${infoRevisao().rev}`, M, 297 - 8); pdf.text(`Página ${p} de ${tot}`, W - M, 297 - 8, { align: "right" }); font(6, "normal", [170,170,175]); pdf.text("Gerado no app LV SST · versão do app: Rev. 9", W/2, 297 - 4.5, { align: "center" }); }
+    font(7, "normal", [140,140,145]); pdf.text(`${codigo} · Rev. ${infoRevisao().rev}`, M, 297 - 8); pdf.text(`Página ${p} de ${tot}`, W - M, 297 - 8, { align: "right" }); font(6, "normal", [170,170,175]); pdf.text("Gerado no app LV SST · versão do app: Rev. 10", W/2, 297 - 4.5, { align: "center" }); }
   return pdf.output("blob");
 }
 

@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://fvmidzcpdtjzddmwwrox.supabase.co https://cdn.jsdelivr.net https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://fvmidzcpdtjzddmwwrox.supabase.co wss://fvmidzcpdtjzddmwwrox.supabase.co https://cdn.jsdelivr.net data: blob:; font-src 'self' data:; frame-src 'self' blob: https://fvmidzcpdtjzddmwwrox.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d1d1f">
 <title>Supervisão de SST · SP-123</title>
@@ -26,7 +27,7 @@ input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:
 .btn{font:inherit;font-size:14px;border:0;border-radius:8px;padding:9px 14px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.sec{background:#fff;color:var(--ink);border:1px solid #cfcfd4}.btn.sm{font-size:13px;padding:6px 10px}
 /* indicadores */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}   /* Rev. 10: auto-fit estica os cards até a margem direita */
 .kpi{background:var(--card);border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .kpi b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
 .kpi span{font-size:12px;color:var(--mut)}
@@ -83,7 +84,10 @@ input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:
 .chip button{border:0;background:transparent;font-size:15px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
 .item{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);border-left:4px solid var(--nc)}
 .item.ra{border-left-color:#3b5bdb}.tag.RA{background:#e5ebff;color:#2f4ac0}.tag.ver{background:#eef6ff;color:#1d4f91}
+.item.enc{background:#eaf6ec}.item.enc .cod{color:#1b6e2d}.regov .card.enc,.regov .det.enc{background:#eaf6ec}.regov .card.enc{border-left:4px solid #1b7f3b}.regov .card.enc>div:first-child>b{color:#1b6e2d}   /* Rev. 10: OBS encerrada em verde */
 .item.ci{border-left-color:#d99a00}.item.lv{border-left-color:var(--ink)}.item.sel{outline:2px solid #1e6fd0}
+.item.enc,.item.ci.enc,.item.ra.enc{border-left-color:#1b7f3b}
+.item.lv.lvok{border-left-color:#1b7f3b}   /* Rev. 10: LVI/avulso com todas as OBS encerradas */   /* Rev. 10: encerrada = faixa verde; o tipo (NC/CI/registro de ação) fica na etiqueta à direita */
 .item .l1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .item .cod{font-weight:700;font-size:14px;word-break:break-all;margin-right:auto}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#ececee;color:var(--mut);white-space:nowrap}
@@ -139,6 +143,23 @@ input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:
 .pedidos b{flex:1}
 .ult{font-size:13px;background:#f6f7f9;border-radius:8px;padding:6px 9px;margin-top:6px;color:#333}
 .ult b{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);margin-right:4px}
+.obsov{z-index:56}
+.prhead{display:none}
+@media print{@page{size:A4;margin:14mm 12mm}body.imprObs{background:#fff}body.imprObs .prhead{display:flex;gap:10px;align-items:center;border-bottom:2px solid #1d1d1f;padding-bottom:8px;margin-bottom:10px;font-size:12px}body.imprObs .prhead .lg{background:#1d1d1f;color:#fff;font-weight:800;padding:10px 8px 4px;font-size:15px}body.imprObs .prhead b{font-size:16px}body.imprObs .rtop,body.imprObs .ro{display:none!important}body.imprObs .regov .card{box-shadow:none;border:1px solid #ddd}body.imprObs *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.imprObs>*:not(.imprimir){display:none!important}body.imprObs .regov.imprimir{position:static;overflow:visible}body.imprObs .rtop button,body.imprObs .ro button,body.imprObs [data-obslv]{display:none}body.imprObs .rtop,body.imprObs .ro{position:static}body.imprObs .regov,body.imprObs .regov .wrap,html:has(body.imprObs){background:#fff!important}body.imprObs .regov .wrap{max-width:none;padding:0}body.imprObs .card{break-inside:auto}body.imprObs .ev{break-inside:avoid}body.imprObs .obspdf,body.imprIni .histcard,body.imprIni [data-sit]{display:none!important}body.imprIni .card.enc{background:#fff}}
+.regov{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.regov .rtop{position:sticky;top:0;z-index:2;background:var(--ink);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.regov .rtop b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.regov .rtop button{font:inherit;font-size:13px;background:transparent;color:#fff;border:1px solid #666;border-radius:14px;padding:4px 11px;cursor:pointer}
+.regov .ro{position:sticky;top:46px;z-index:1;background:#e7ecfb;color:#1e3a8a;padding:9px 14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.regov .ro span{flex:1}.regov .wrap{max-width:900px;margin:0 auto;padding:10px 12px 40px}
+.regov .kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;font-size:14px}.regov .kv i{font-style:normal;color:var(--mut)}
+.regov .q{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+.regov .pil{flex:none;font-weight:700;font-size:12px;border-radius:5px;padding:2px 8px;height:fit-content}
+.regov .pil.C{background:#e3f4e8;color:#1b7f3b}.regov .pil.NC{background:#c62828;color:#fff}.regov .pil.NA{background:#ececee;color:#6e6e73}.regov .pil.CI{background:#fff1cc;color:#8a5a00}.regov .pil.NI{background:#e7ecfb;color:#3b5bdb}
+.regov .obsl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px;cursor:pointer;font-size:13px;word-break:break-all}.regov .obsl .vai{margin-left:auto;color:#1e6fd0;white-space:nowrap}
+.regov .det{font-size:13px;color:#333;background:#f7f7f9;border-radius:8px;padding:8px 10px;margin:4px 0 8px}
+.regov .ths{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.regov .ths img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.item.lv[data-reg],.item[data-ncid]{cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
 .mbox{background:#fff;border-radius:12px;width:100%;max-width:640px;padding:16px 16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.25);margin:auto 0}
 .mbox h3{font-size:15px;margin:0 0 4px;word-break:break-all}
@@ -231,10 +252,18 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
 @media (min-width:761px){.fabmenu{display:none!important}}
 #btnPerto.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pdfa{display:inline-flex;align-items:center;justify-content:center;width:110px;height:82px;border-radius:8px;background:#f1f1f4;font-size:13px;font-weight:700;color:#1d1d1f;text-decoration:none;margin:0 6px 6px 0}
+.sug.sg-aprovada{border-left:3px solid #1b7f3b}.sug.sg-reprovada{border-left:3px solid #c62828;opacity:.85}.sgst{margin-top:6px;font-size:12px;color:var(--mut)}.tag.sgt-pendente{background:#eef0f3;color:#555}.tag.sgt-aprovada{background:#e3f4e6;color:#1b6e2d}.tag.sgt-reprovada{background:#fde2e1;color:#a11}
+</style>
+<style>
+/* Rev. 10: campos de data e hora no iPhone ficavam mais largos que o quadro */
+input,select,textarea{box-sizing:border-box;max-width:100%}
+label.f{min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;display:block;min-height:40px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
-<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Menu" hidden>☰</button><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 9</span><button class="usr" id="btnUser" type="button" hidden></button></header>
+<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Menu" hidden>☰</button><span class="logo">JGP</span><h1>Supervisão de SST · SP-123</h1><span class="rev" title="Revisão do app">Rev. 10</span><button class="usr" id="btnUser" type="button" hidden></button></header>
 <nav class="side" id="side" hidden>
   <a href="#/painel" data-pag="painel"><span class="i">🏠</span><span class="tx">Painel principal</span></a>
   <div id="acoes"><div class="sep"></div><div class="rot">Registrar</div>
@@ -253,8 +282,36 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
 <div class="menuusr" id="menuUsr" hidden>
   <div class="who" id="muWho"></div>
   <button type="button" id="btnPrefs">⚙ Configurações</button>
+  <button type="button" id="btnEmails" hidden>✉ E-mails automáticos</button>
+  <button type="button" id="btnSug">💡 Sugestões</button>
   <button type="button" id="btnTrocar">🔑 Trocar minha senha</button>
   <button type="button" id="btnSair">↩ Sair</button>
+</div>
+<div class="modal" id="sgPainel" hidden>
+  <div class="mbox adm" role="dialog" aria-modal="true">
+    <button class="fechar" type="button" id="sgFechar" aria-label="Fechar">×</button>
+    <h3>💡 Sugestões de melhoria do app</h3>
+    <span class="hint" id="sgAjuda"></span>
+    <label class="f" style="margin-top:10px">Tela ou assunto <span class="hint">(opcional)</span><input id="sugTela" maxlength="200" placeholder="ex.: Painel · registro avulso · PDF da LVI"></label>
+    <label class="f" style="margin-top:8px">Sugestão<textarea maxlength="4000" id="sugTexto" placeholder="Descreva o que poderia mudar ou melhorar"></textarea></label>
+    <div class="row" style="gap:8px;align-items:center"><button class="btn sm" type="button" id="sugSalvar">Enviar sugestão</button><span class="hint" id="sugMsg"></span></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap"><h4 style="margin:0;flex:1" id="sgTit">Minhas sugestões</h4>
+      <select id="sgFiltro" style="width:auto"><option value="">Todas</option><option value="pendente">Pendentes</option><option value="aprovada">Aprovadas</option><option value="reprovada">Reprovadas</option></select>
+      <button class="btn sec sm" type="button" id="sugCopiar" hidden>Copiar as pendentes</button></div>
+    <div id="sugLista" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="modal" id="emPainel" hidden>
+  <div class="mbox adm" role="dialog" aria-modal="true">
+    <button class="fechar" type="button" id="emFechar" aria-label="Fechar">×</button>
+      <h3>✉ E-mails automáticos</h3>
+      <span class="hint">Remetente: jgpsupervisaosp123@gmail.com. Registros de teste (#T…) vão só para os administradores. Inspetor e administrador editam as listas; só o administrador liga ou desliga o envio.</span>
+      <label id="emAtivoBox" style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" id="emAtivo" style="width:20px;height:20px"> <b>Envio automático ligado</b> <span class="hint">(desligado, nenhum registro real gera e-mail)</span></label>
+      <div id="emGrupos"></div>
+      <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button class="btn sec" type="button" id="emTeste">✉ Enviar e-mail de teste para mim</button><span class="hint" id="emMsg"></span></div>
+      <h4 style="margin-top:16px">Últimos envios</h4><div id="emLog" class="hint">—</div>
+    
+  </div>
 </div>
 <div class="faixateste" id="faixaTeste" hidden>MODO TESTE · registros de teste, fora da numeração real · o Painel mostra só os testes</div>
 
@@ -333,7 +390,7 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
     <div class="filtros" style="padding:10px 14px 0" data-em="obs">
       <label class="f">Situação<select id="fStatus"><option value="__abertos">Em aberto</option><option value="__venc">Vencidos</option><option>Aberta</option><option>Em atendimento</option><option value="__pedidos">Pedidos aguardando avaliação</option><option>Encerramento solicitado</option><option>Prorrogação solicitada</option><option>Encerrada</option><option>Versão antiga</option><option value="">Todas</option></select></label>
       <label class="f">Criticidade<select id="fGrav"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
-      <label class="f">Tipo<select id="fTipo"><option value="">NC e CI</option><option value="NC">NC</option><option value="CI">CI (correção imediata)</option><option value="RA">Registros de ação (avulso)</option></select></label>
+      <label class="f">Tipo<select id="fTipo"><option value="">OBS e CI</option><option value="NC">OBS</option><option value="CI">CI (correção imediata)</option><option value="RA">Registros de ação (avulso)</option></select></label>
     </div>
     <div class="rascbox" id="rascIA" hidden style="margin-top:10px"></div>
     <div class="corpo" id="listaDesv" style="margin-top:10px"></div>
@@ -352,9 +409,10 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
       <button type="button" data-aba="teste">🧪 Modo teste</button>
       <button type="button" data-aba="listas">📋 Listas do formulário</button>
       <button type="button" data-aba="usuarios">👤 Usuários</button>
-      <button type="button" data-aba="sug">💬 Sugestões</button>
       <button type="button" data-aba="excl">🗑 LVIs excluídas</button>
+      <button type="button" data-aba="aud">🛡 Registro de ações</button>
     </nav>
+
     <div class="abasec" data-aba="sim">
       <h4>Simular a visão de outro perfil</h4>
       <span class="hint">Mostra o site como ele aparece para cada perfil, para você conferir e anotar sugestões. É só visual: os dados não mudam e as ações de gravar ficam desativadas.</span>
@@ -396,14 +454,14 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
       <span class="hint">Cópia completa de cada LVI apagada (com as OBS e o histórico), quem apagou, quando e a justificativa. O PDF e as fotos continuam guardados.</span>
       <div id="exclLista" style="margin-top:10px"></div>
     </div>
-    <div class="abasec" data-aba="sug" id="secSug">
-      <h4>Sugestões de alteração</h4>
-      <span class="hint">Anote o que quer mudar no site. Fica guardado no banco, só para administradores.</span>
-      <label class="f" style="margin-top:8px">Tela / perfil<input id="sugTela" placeholder="ex.: Painel visto pela executora"></label>
-      <label class="f" style="margin-top:8px">Sugestão<textarea id="sugTexto" placeholder="Descreva a alteração"></textarea></label>
-      <div class="row"><button class="btn sm" type="button" id="sugSalvar">Salvar sugestão</button><button class="btn sec sm" type="button" id="sugCopiar">Copiar as pendentes</button><label class="chk hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="sugVerTodas" style="width:auto;margin:0"> mostrar resolvidas</label></div>
-      <p class="hint" id="sugMsg"></p>
-      <div id="sugLista"></div>
+    <div class="abasec" data-aba="aud" id="secAud">
+      <h4>Registro de ações</h4>
+      <span class="hint">Quem fez, quando e o quê: registros apagados, OBS encerradas e pedidos avaliados, troca manual da situação da OBS, usuários criados ou alterados, acessos bloqueados por senha errada, listas de e-mail e o envio automático. Ninguém consegue editar ou apagar este registro.</span>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+        <label class="f" style="flex:0 0 150px">Período<select id="audDias"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="3650">Tudo</option></select></label>
+        <label class="f" style="flex:1;min-width:180px">Busca<input id="audBusca" placeholder="usuário, ação, código…"></label>
+      </div>
+      <div id="audLista" style="margin-top:8px"></div>
     </div>
   </div>
 </div>
@@ -424,7 +482,7 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
     <h3>Apagar LVI</h3>
     <p id="apCod" class="code"></p>
     <p class="hint">A LVI sai do painel, com as OBS dela. Uma cópia completa fica guardada para o administrador, com a sua justificativa. Se for a última LVI registrada, o número volta a ficar livre; se não for, o número não é reaproveitado.</p>
-    <label class="f">Justificativa (obrigatória)<textarea id="apJust" minlength="10" required placeholder="Ex.: LVI duplicada, aplicada por engano na frente errada…"></textarea></label>
+    <label class="f">Justificativa (obrigatória)<textarea maxlength="4000" id="apJust" minlength="10" required placeholder="Ex.: LVI duplicada, aplicada por engano na frente errada…"></textarea></label>
     <p class="hint" id="apMsg"></p>
     <div class="row"><button class="btn" type="submit" id="apOk" style="background:var(--nc)">Apagar LVI</button><button class="btn sec" type="button" id="apCancelar">Cancelar</button></div>
   </form>
@@ -454,7 +512,7 @@ body.temside main{margin-left:228px;max-width:none}body.temside.rec main{margin-
   </form>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script src="nuvem.js"></script>
 <script src="eixo.js"></script>
 <script src="cadastros.js"></script>
@@ -511,6 +569,7 @@ function cabecalhoPerfil(){
     : papel() === "consulta" ? "Seu acesso é de consulta." : "";
   $("#acoes").hidden = soConsulta;
   $("#sideAdm").hidden = PERFIL.papel !== "admin";
+  $("#btnEmails").hidden = !["admin", "inspetor"].includes(PERFIL.papel);
   $("#side").hidden = false; $("#btnMenu").hidden = false; document.body.classList.add("temside");
   $("#fab").hidden = soConsulta;
   mostrarPag();
@@ -524,8 +583,33 @@ function cabecalhoPerfil(){
   if (lv?.final && !lv.final.sync?.ok) av.push(`A LV <b>${esc(lv.final.codigo)}</b> foi concluída mas ainda não foi enviada ao banco. <a href="lv.html?nova=1">Abrir</a>`);
   if (ia?.final && !ia.final.sync?.ok) av.push(`O registro avulso <b>${esc(ia.final.codigo)}</b> tem dados ainda não enviados ao banco. <a href="avulso.html?nova=1">Abrir</a>`);
   $("#avisos").innerHTML = soConsulta ? "" : av.map((t) => `<div class="aviso">⚠ ${t}</div>`).join("");
+  if (!soConsulta) conferirAvisosNoBanco([["lvsst_estado_v1" + SUF, lv], ["lvaberta_estado_v1" + SUF, ia]]);
   montarRascunhosHome();
 }
+// Rev. 10: o aviso "não enviado" confere o banco. Se o registro já está lá, mostra quando foi gravado e deixa descartar o aviso
+async function conferirAvisosNoBanco(pares){
+  const box = $("#avisos"); let html = "";
+  for (const [chave, st] of pares) {
+    if (!st?.final || st.final.sync?.ok || !st.id) continue;
+    let row = null;
+    try { const { data } = await sb.from("lvs").select("id,codigo,revisao,concluida_em,atualizada_em").eq("id", st.id).maybeSingle(); row = data; } catch {}
+    if (!row) continue;
+    const t0 = row.atualizada_em || row.concluida_em, quando = t0 ? ", gravado em " + new Date(t0).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+    const nome = chave.startsWith("lvaberta") ? "registro avulso" : "LV";
+    html += `<div class="aviso" style="background:#fff7e0;border-color:#e8c766;color:#6b4e00">ℹ O ${nome} <b>${esc(row.codigo)}</b> já está no banco (Rev. ${row.revisao || 0}${quando}). O aviso aparece porque o aparelho marcou uma alteração depois do envio.
+      <a href="${chave.startsWith("lvaberta") ? "avulso.html" : "lv.html"}?nova=1">Abrir e conferir</a> · <a href="#" data-descartar="${esc(chave)}">Descartar aviso (vale o que está no banco)</a></div>`;
+  }
+  if (!html) return;
+  // troca os avisos vermelhos desses registros pelos avisos informativos
+  box.querySelectorAll(".aviso").forEach((d) => { pares.forEach(([, st]) => { if (st?.final?.codigo && d.textContent.includes(st.final.codigo)) d.remove(); }); });
+  box.insertAdjacentHTML("beforeend", html);
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-descartar]"); if (!a) return; e.preventDefault();
+  if (!confirm("Descartar o aviso? O registro fica como está no banco. Alterações feitas neste aparelho depois do envio, se houver, não serão enviadas.")) return;
+  const st = ls.get(a.dataset.descartar); if (st?.final) { st.final.sync = { ok: true, em: new Date().toISOString(), descartado: true }; ls.set(a.dataset.descartar, st); }
+  a.closest(".aviso").remove();
+});
 function modoOffline(){
   PERFIL = PERFIL_CACHE; $("#login").hidden = true; $("#app").hidden = false;
   cabecalhoPerfil(); $("#painel").hidden = true; $("#offline").hidden = false;
@@ -537,7 +621,13 @@ async function entrar(user){
   if (p && p.ativo === false) { await sb.auth.signOut(); mostrarLogin("Este usuário está desativado."); return; }
   PERFIL = { id: user.id, email: user.email, nome: p?.nome || user.email, papel: p?.papel || "inspetor", empresa: p?.empresa || "" };
   // a executora nunca trabalha em modo teste
-  if (PERFIL.papel === "executora" && MODO_TESTE) { ls.del("lvsst_modo_teste"); location.reload(); return; }
+  if (PERFIL.papel === "executora" && MODO_TESTE) {
+    // modo teste ligado por engano neste aparelho: desliga e recarrega uma vez
+    if (ls.get("lvsst_modo_teste")) { ls.del("lvsst_modo_teste"); location.reload(); return; }
+    // ambiente de teste (lvi-sst-teste): executora não entra — antes recarregava sem parar
+    $("#app").hidden = false; document.querySelector("main").innerHTML = `<section class="card"><h2>Ambiente de teste</h2><p>Este endereço é só para testes da supervisão. Use o endereço oficial do app para ver e responder as observações.</p><p><button class="btn sec" type="button" onclick="sb.auth.signOut().then(()=>{localStorage.removeItem('lvsst_perfil');location.reload()})">Sair</button></p></section>`;
+    return;
+  }
   ls.set("lvsst_perfil", PERFIL); PERFIL_CACHE = PERFIL;
   $("#login").hidden = true; $("#app").hidden = false; $("#painel").hidden = false; $("#offline").hidden = true;
   cabecalhoPerfil();
@@ -549,11 +639,14 @@ async function entrar(user){
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault(); if (!sb) return;
   $("#lBtn").disabled = true; $("#lMsg").textContent = "Entrando…";
-  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lSenha").value });
+  const { data, error, msg } = await Nuvem.entrarComSenha(sb, $("#lEmail").value, $("#lSenha").value);   // Rev. 10: bloqueio após 3 tentativas
   $("#lBtn").disabled = false;
-  if (error) { $("#lMsg").textContent = /invalid login/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar: " + error.message; return; }
+  if (error) { $("#lMsg").textContent = msg; return; }
   $("#lSenha").value = ""; await entrar(data.user);
 });
+$("#btnEmails").addEventListener("click", () => { $("#menuUsr").hidden = true; $("#emPainel").hidden = false; document.body.style.overflow = "hidden"; $("#emMsg").textContent = ""; carregarEmailsAdm(); });
+$("#emFechar").addEventListener("click", () => { $("#emPainel").hidden = true; document.body.style.overflow = ""; });
+$("#emPainel").addEventListener("click", (e) => { if (e.target.id === "emPainel") { $("#emPainel").hidden = true; document.body.style.overflow = ""; } });
 $("#btnUser").addEventListener("click", (e) => { e.stopPropagation(); $("#menuUsr").hidden = !$("#menuUsr").hidden; });
 document.addEventListener("click", (e) => { if (!$("#menuUsr").hidden && !e.target.closest("#menuUsr")) $("#menuUsr").hidden = true; });
 $("#btnPrefs").addEventListener("click", () => {
@@ -581,9 +674,31 @@ $("#lEsqueci").addEventListener("click", async () => {
   $("#lMsg").textContent = "Enviando…";
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   $("#lMsg").textContent = error && !/not authorized|rate limit/i.test(error.message)
-    ? "Não foi possível enviar: " + error.message
+    ? "Não foi possível enviar: " + amigavel(error)
     : "Se o e-mail estiver cadastrado, chegará uma mensagem com um link para criar a nova senha (veja também o spam). Se não chegar em alguns minutos, peça ao administrador uma senha provisória.";
 });
+// Rev. 10: vindo do menu da LVI / avulso (?abrir=prefs|emails|senha), abre a opção quando o perfil estiver carregado
+// Link de anexo vindo do PDF da OBS (?obs=<id>&anexo=<caminho>): guarda até o login e abre o registro com o botão do anexo
+{ const q = new URLSearchParams(location.search);
+  if (q.get("obs") && q.get("anexo")) { try { sessionStorage.setItem("lvsst_link_anexo", JSON.stringify({ obs: Number(q.get("obs")), anexo: q.get("anexo") })); } catch {} history.replaceState(null, "", location.pathname + location.hash); }
+  let pend = null; try { pend = JSON.parse(sessionStorage.getItem("lvsst_link_anexo") || "null"); } catch {}
+  if (pend) { let n = 0; const t = setInterval(async () => {
+    if (++n > 2400) { clearInterval(t); return; }
+    if (!PERFIL || !DADOS?.nc?.length) return;
+    clearInterval(t); try { sessionStorage.removeItem("lvsst_link_anexo"); } catch {}
+    if (!DADOS.nc.find((r) => r.id === pend.obs)) { alert("Esta OBS não está disponível para o seu usuário."); return; }
+    await abrirObs(pend.obs);
+    const ov = document.querySelector(".obsov"), alvo = ov?.querySelector(".wrap .card"); if (!ov || !alvo) return;
+    const card = document.createElement("div"); card.className = "card"; card.style.cssText = "border:2px solid #1d6fe8;background:#eef4ff";
+    card.innerHTML = `<b>📎 Anexo do link</b><div class="hint" style="margin:4px 0 8px">${esc(pend.anexo.split("/").pop())}</div><span class="hint">Carregando…</span>`;
+    alvo.before(card);
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(pend.anexo, 3600);
+    card.querySelector("span.hint").outerHTML = error || !data?.signedUrl ? `<span class="hint">Não foi possível abrir o anexo (sem acesso ou arquivo removido).</span>`
+      : `<a class="btn sm" href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Abrir anexo</a>`;
+  }, 500); } }
+{ const ab = new URLSearchParams(location.search).get("abrir");
+  if (ab) { let n = 0; const t = setInterval(() => { if (PERFIL || ++n > 40) { clearInterval(t); history.replaceState(null, "", location.pathname + location.hash);
+    if (!PERFIL) return; const b = { prefs: "#btnPrefs", emails: "#btnEmails", senha: "#btnTrocar", sug: "#btnSug" }[ab]; if (b && $(b) && !$(b).hidden) $(b).click(); } }, 250); } }
 $("#btnTrocar").addEventListener("click", () => { $("#menuUsr").hidden = true; if (!sb || !navigator.onLine) { alert("Para trocar a senha é preciso estar conectado à internet."); return; } mostrarSenha("troca"); });
 $("#sCancelar").addEventListener("click", () => { $("#boxSenha").hidden = true; });
 $("#fSenha").addEventListener("submit", async (e) => {
@@ -594,7 +709,8 @@ $("#fSenha").addEventListener("submit", async (e) => {
   $("#sBtn").disabled = true; $("#sMsg").textContent = "Salvando…";
   const { error } = await sb.auth.updateUser({ password: a });
   $("#sBtn").disabled = false;
-  if (error) { $("#sMsg").textContent = /different|same/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : "Não foi possível salvar: " + error.message; return; }
+  if (error) { $("#sMsg").textContent = /different|same/i.test(error.message) ? "A nova senha precisa ser diferente da atual." : "Não foi possível salvar: " + amigavel(error); return; }
+  try { await sb.rpc("login_ok"); } catch {}   // Rev. 10: nova senha libera o bloqueio de login
   $("#boxSenha").hidden = true; history.replaceState(null, "", location.pathname);
   alert("Senha alterada. Use a nova senha nos próximos acessos.");
   const { data } = await sb.auth.getSession(); if (data.session && !PERFIL) await entrar(data.session.user);
@@ -646,7 +762,10 @@ function ligarPerto(){
   }, (e) => { b.textContent = "📍 Perto de mim"; alert("Não foi possível obter a localização: " + (e.message || "permissão negada") + "."); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 }
 $("#btnPerto").addEventListener("click", ligarPerto);
-if (/[?&]perto=1/.test(location.search)) setTimeout(ligarPerto, 1500);
+// Rev. 10: vindo do formulário, usa a coordenada do registro (pelo km), não a do aparelho
+{ const m = location.search.match(/[?&]perto=(-?\d+\.\d+),(-?\d+\.\d+)(?:,([^&#]*))?/);
+  if (m) setTimeout(() => { const b = $("#btnPerto"); PERTO = { lat: +m[1], lon: +m[2] }; b.classList.add("on"); b.textContent = `📍 Até ${RAIO_PERTO} m ${m[3] ? "do km " + decodeURIComponent(m[3]) : "do registro"} · desligar`; if (PAG === "painel" || PAG === "obs") render(); else irPara("obs"); }, 1200);
+  else if (/[?&]perto=1/.test(location.search)) setTimeout(ligarPerto, 1500); }
 
 /* ---------- meus rascunhos (LV e registro avulso) ---------- */
 document.addEventListener("click", async (e) => {
@@ -663,8 +782,8 @@ const RASC = {
 };
 function rascVazio(tipo, st){
   if (!st || !st.h) return true;
-  const cab = st.h.obs?.trim() || st.h.atividade || st.h.ponto || st.h.km || st.h.resp;
-  if (tipo === "IA") return !cab && !(st.a || []).length;
+  const cab = st.h.obs?.trim() || st.h.atividade || st.h.ponto || (st.h.km && st.h.kmOrigem !== "gps") || st.h.resp || st.h.sentido;   // Rev. 10
+  if (tipo === "IA") return !cab && !(st.a || []).some((a) => (a.desc || "").trim() || (a.sug || "").trim() || a.tema || (a.fotos || []).length || a.grav);
   return !cab && !Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || r.desc?.trim() || r.sug?.trim() || r.fotos?.length || r.fotos2?.length);
 }
 const rascVelho = (st) => st.alterado && Date.parse(st.alterado) < Date.now() - RASC_DIAS * 864e5;
@@ -735,7 +854,7 @@ async function desenharRascunhos(){
     box.innerHTML = `<h3 style="display:flex;align-items:center;gap:8px">📝 Meus rascunhos de ${k.nome} (${l.length})<span style="flex:1"></span><button class="btn sec sm" type="button" data-ratual>🔄 Atualizar</button></h3>${NUVEM_EM ? `<p class="hint" style="margin:-4px 0 6px">Atualizado às ${new Date(NUVEM_EM).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>` : ""}
       <p class="hint">Visíveis só para você, em qualquer aparelho em que entrar com o seu login. São eliminados automaticamente ${RASC_DIAS} dias depois da última alteração.</p>
       ${tipo === "LV" ? `<div class="row" style="margin:6px 0 8px"><a class="btn sm" href="lv.html?lote=1">📤 Concluir e enviar em lote</a></div>` : ""}
-      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/NC/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span>${pendenteNuvem(tipo, st) ? ' · <span class="pend">⏳ ainda não enviado à sua conta</span>' : ' · <span class="nok">✅ na sua conta</span>'}</div>
+      ${l.map((st) => `<div class="ritem"><div class="rt"><b>${esc(rascTitulo(st))}</b>${tipo === "LV" ? (() => { const n = Object.values(st.r || {}).filter((r) => r.v && r.v !== "NA").length; return n ? `${n} resposta${n === 1 ? "" : "s"} C/OBS/CI` : "só NA até agora"; })() : `${(st.a || []).length} apontamento(s)`}${st.alterado ? ` · alterado ${dataHoraBR(st.alterado)}` : ""} · <span class="exp">${rascExpira(st)}</span>${pendenteNuvem(tipo, st) ? ' · <span class="pend">⏳ ainda não enviado à sua conta</span>' : ' · <span class="nok">✅ na sua conta</span>'}</div>
         <a class="btn sm" href="${k.pagina}?rascunho=${encodeURIComponent(st.id)}">Continuar</a>
         <button class="ico" type="button" data-rdel="${tipo}|${esc(st.id)}" title="Excluir rascunho" aria-label="Excluir rascunho">🗑</button></div>`).join("")}`;
   }
@@ -775,6 +894,7 @@ async function limparTestesDoAparelho(){
   });
   CHAVES_TESTE.forEach((k) => ls.del(k));
 }
+$("#boxTeste").hidden = true;   // ambiente de teste: modo teste fixo
 $("#swTeste").addEventListener("change", async (e) => {
   if (e.target.checked) {
     if (!confirm("Ligar o modo teste?\n\nEnquanto estiver ligado, LVs e registros avulsos ficam marcadas como TESTE (código #T001…), não contam na numeração real e o Painel mostra só os testes. Seus rascunhos reais ficam guardados à parte.")) { e.target.checked = false; return; }
@@ -795,16 +915,21 @@ async function carregar(){
   const de = $("#fDe").value || "2000-01-01", ate = $("#fAte").value || "2100-12-31";
   const [nc, lv, hist, lvAll] = await Promise.all([
     sb.from("vw_nao_conformidades").select("*").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo").limit(10000),
-    sb.from("lvs").select("id,tipo,importada,base_lv_id,codigo,data,hora,projeto,executora,atividade,local,km,sentido,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000),
+    sb.from("lvs").select("id,tipo,importada,base_lv_id,codigo,data,hora,projeto,executora,atividade,local,km,sentido,encarregado,inspetor,lat,lon,obs,qtd_c,qtd_ci,qtd_nc,qtd_na,conformidade,pdf_path,usuario_id,usuario_email,enviada_em,concluida_em,emissao,numero,teste").eq("teste", MODO_TESTE).gte("data", de).lte("data", ate).order("data", { ascending: false }).order("codigo", { ascending: false }).limit(10000),
     // histórico completo (sem o filtro de datas) para os mapas de calor e a recorrência
     sb.from("vw_nao_conformidades").select("id,lv_id,data,tipo,status,grupo,item,pergunta,descricao,local,atividade,projeto,executora,inspetor,tipo_inspecao,importada,teste").eq("teste", MODO_TESTE).order("data").limit(20000),
     // datas de todas as inspeções (para os mapas mostrarem só dias/semanas com inspeção)
     sb.from("lvs").select("id,data,tipo,projeto,executora,local,inspetor,atividade,teste").eq("teste", MODO_TESTE).limit(20000)
   ]);
   if (meu !== pedido) return; // chegou resposta de um filtro mais novo
-  if (nc.error || lv.error) { $("#status").textContent = "erro: " + (nc.error || lv.error).message; return; }
+  if (nc.error || lv.error) { $("#status").textContent = amigavel(nc.error || lv.error); return; }
   await carregarTratativas();
   if (meu !== pedido) return;
+  // Rev. 10: mais recentes primeiro pela data e hora da inspeção (as que aparecem no card); OBS seguem a sua LVI, na ordem dos itens
+  const pub = (x) => `${x.data || ""} ${String(x.hora || "").slice(0, 5)} ${x.concluida_em || x.enviada_em || ""} ${String(x.numero ?? "").padStart(6, "0")}`;   // data e hora mostradas no card
+  lv.data.sort((p, q) => pub(q).localeCompare(pub(p)));
+  const pubLv = new Map(lv.data.map((x) => [x.id, pub(x)]));
+  nc.data.sort((p, q) => (pubLv.get(q.lv_id) || q.data || "").localeCompare(pubLv.get(p.lv_id) || p.data || "") || String(p.codigo).localeCompare(String(q.codigo), "pt-BR", { numeric: true }));
   DADOS = { nc: nc.data, lv: lv.data, hist: (hist.error ? nc.data : hist.data).filter((x) => x.tipo !== "RA"), lvAll: lvAll.error ? lv.data : lvAll.data }; carregadoEm = new Date();
   if (INSP_SEL && !DADOS.lv.some((x) => x.id === INSP_SEL)) INSP_SEL = null;
   montarOpcoes(); render();
@@ -827,8 +952,9 @@ const PEDIDO = "Encerramento solicitado", PRORROG = "Prorrogação solicitada";
 const pendente = (x) => x.status === PEDIDO || x.status === PRORROG;
 const aberto = (x) => x.status === "Aberta" || x.status === "Em atendimento" || pendente(x);
 const avaliador = () => papel() === "inspetor" || papel() === "admin";
-// executora (ou admin) responde a qualquer OBS em aberto; pedidos novos só sem outro pedido pendente
-const podeResponder = (x) => (papel() === "executora" || papel() === "admin") && x.tipo === "NC" && aberto(x);
+// Rev. 9: só a executora envia pedidos (encerramento, prorrogação, informação); inspetor e admin encerram direto ou avaliam o pedido.
+// O admin que quiser ver a tela da executora usa "Ver como executora".
+const podeResponder = (x) => papel() === "executora" && x.tipo === "NC" && aberto(x);
 const ROT_TRAT = { solicitacao: "Solicitação de encerramento", informacao: "Informação para acompanhamento", prorrogacao: "Solicitação de prorrogação de prazo", outro: "Outro motivo",
   aceite: "Encerramento aceito", rejeicao: "Encerramento rejeitado", prorrogacao_aceita: "Prorrogação aceita", prorrogacao_rejeitada: "Prorrogação rejeitada",
   encerramento_direto: "Encerrada pela supervisão", mensagem: "Mensagem da supervisão", verificacao: "Verificação em campo (reinspeção)" };
@@ -852,7 +978,8 @@ function filtroComum(x, origem){
   if (busca && !Object.values(x).some((v) => v != null && String(v).toLowerCase().includes(busca))) return false;
   return true;
 }
-const visivelSim = (x) => !(simulando() && SIM.papel === "executora") || (!x.teste && String(x.executora || "").trim().toLowerCase() === String(SIM.empresa || "").trim().toLowerCase());
+// simulação da executora: mostra o que a empresa vê — todas as LVIs e OBS dela (no ambiente de teste, os registros de teste)
+const visivelSim = (x) => !(simulando() && SIM.papel === "executora") || ((MODO_TESTE ? x.teste !== false : !x.teste) && String(x.executora || "").trim().toLowerCase() === String(SIM.empresa || "").trim().toLowerCase());
 function filtrar(){
   const lv = DADOS.lv.filter((x) => visivelSim(x) && filtroComum(x, x.tipo));
   const todos = DADOS.nc.filter((x) => visivelSim(x) && filtroComum(x, x.tipo_inspecao));
@@ -910,7 +1037,7 @@ function render(){
   $("#totInsp").textContent = `(${fmt(lv.length)})`;
   const noPainel = PAG === "painel", LIM = 5;
   $("#totInsp").previousSibling.textContent = noPainel ? "Últimas inspeções enviadas " : "Inspeções ";
-  $("#listaInsp").innerHTML = lv.length ? (noPainel ? lv.slice().sort((p, q) => String(q.enviada_em || "").localeCompare(String(p.enviada_em || ""))).slice(0, LIM) : lv).map(cartaoInsp).join("") + (noPainel && lv.length > LIM ? `<a class="vertodas" href="#/lvis">Ver todas as LVIs (${fmt(lv.length)}) ›</a>` : "") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
+  $("#listaInsp").innerHTML = lv.length ? (noPainel ? lv.slice(0, LIM) : lv).map(cartaoInsp).join("") + (noPainel && lv.length > LIM ? `<a class="vertodas" href="#/lvis">Ver todas as LVIs (${fmt(lv.length)}) ›</a>` : "") : `<div class="vazio">Nenhuma inspeção com estes filtros.</div>`;
   // caixa de desvios
   const st = $("#fStatus").value;
   const sel = INSP_SEL && DADOS.lv.find((x) => x.id === INSP_SEL);
@@ -1041,10 +1168,11 @@ function cabecalho(x){
 function cartaoInsp(x){
   const admin = papel() === "admin", meu = x.usuario_id === PERFIL.id && papel() === "inspetor";
   const desv = DADOS.nc.filter((n) => n.lv_id === x.id), ab = desv.filter(aberto).length;
-  return `<div class="item lv${INSP_SEL === x.id ? " sel" : ""}">
+  const fechada = desv.length > 0 && ab === 0;   // Rev. 10: todas as OBS encerradas → contorno verde
+  return `<div class="item lv${fechada ? " lvok" : ""}${INSP_SEL === x.id ? " sel" : ""}" data-reg="${esc(x.id)}" title="Toque para ver o registro">
     <div class="l1">${LOTE ? `<input type="checkbox" class="selq" data-sel="${esc(x.id)}"${LOTE.has(x.id) ? " checked" : ""} aria-label="Selecionar">` : ""}<span class="cod">${esc(x.codigo)}</span>${x.tipo === "IA"
-      ? `<span class="tag">Registro avulso</span><span class="tag NC">${x.qtd_nc} OBS</span>${x.qtd_ci ? `<span class="tag RA">${x.qtd_ci} registro${x.qtd_ci === 1 ? "" : "s"} de ação</span>` : ""}`
-      : `<span class="tag">${x.importada ? "LV · versão antiga" : "LV"}</span><span class="tag">${x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%"}</span><span class="tag NC">NC ${x.qtd_nc}</span><span class="tag CI">CI ${x.qtd_ci}</span><span class="tag">C ${x.qtd_c} · NA ${x.qtd_na}</span>`}</div>
+      ? `<span class="tag">Registro avulso</span><span class="tag ${fechada ? "Encerrada" : "NC"}">${x.qtd_nc} OBS${fechada ? " · encerrada" + (x.qtd_nc > 1 ? "s" : "") : ""}</span>${x.qtd_ci ? `<span class="tag RA">${x.qtd_ci} registro${x.qtd_ci === 1 ? "" : "s"} de ação</span>` : ""}`
+      : `<span class="tag">${x.importada ? "LV · versão antiga" : "LV"}</span><span class="tag">${x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%"}</span>${x.qtd_nc ? `<span class="tag ${fechada ? "Encerrada" : "NC"}">${x.qtd_nc} OBS${fechada ? " · encerrada" + (x.qtd_nc > 1 ? "s" : "") : ""}</span>` : `<span class="tag">0 OBS</span>`}<span class="tag CI">CI ${x.qtd_ci}</span><span class="tag">C ${x.qtd_c} · NA ${x.qtd_na}</span>`}</div>
     <div class="meta">${cabecalho(x)}${x.base_lv_id ? ` · <b>🔁 Reinspeção${(() => { const b = DADOS.lv.find((l) => l.id === x.base_lv_id); return b ? " da " + esc(b.codigo.split("_")[0]) : ""; })()}</b>` : ""}</div>
     ${x.obs ? `<div class="txt"><b>Observações</b>${esc(x.obs)}</div>` : ""}
     <div class="acts">
@@ -1059,17 +1187,199 @@ function cartaoInsp(x){
     </div>
   </div>`;
 }
+/* ---------- Rev. 10: registro aberto só para leitura (toque no card) ---------- */
+async function abrirRegistro(id, semHistorico){
+  let ov = document.querySelector(".regov"); if (ov) ov.remove();
+  ov = document.createElement("div"); ov.className = "regov";
+  ov.innerHTML = `<div class="rtop"><button type="button" data-regfechar>‹ Voltar</button><b>Carregando…</b></div><div class="wrap"><div class="card">Carregando o registro…</div></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  if (!semHistorico) history.pushState({ reg: id }, "", location.href);
+  const { data: lv, error } = await sb.from("lvs").select("*").eq("id", id).maybeSingle();
+  if (error || !lv) { ov.querySelector(".wrap").innerHTML = `<div class="card">Não foi possível abrir o registro${error ? ": " + esc(amigavel(error)) : "."}</div>`; return; }
+  const ia = lv.tipo === "IA", ncs = DADOS.nc.filter((n) => n.lv_id === id);
+  const pode = !lv.importada && !simulando() && (papel() === "admin" || (papel() === "inspetor" && lv.usuario_id === PERFIL.id));
+  const brD = (d) => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "—";
+  // Rev. 10: na LVI, cada NC/CI mostra a OBS gerada (código e situação); toque abre a OBS
+  const obsLink = (n) => n ? `<div class="obsl" data-ncid="${n.id}"><span class="tag ${n.tipo}">${n.tipo === "CI" ? "CI" : "OBS"}</span> <b>${esc(n.codigo)}</b> <span class="tag ${esc(String(n.status || "").split(" ")[0])}">${esc(n.status || "")}</span> <span class="vai">abrir ›</span></div>` : "";
+  const fotos = (l) => (l || []).length ? `<div class="ths">${l.map((p) => `<img data-foto="${esc(p)}" alt="foto">`).join("")}</div>` : "";
+  const cab = [["Data", `${brD(lv.data)}${lv.hora ? " " + esc(lv.hora) : ""}`], ["Projeto", esc(lv.projeto || "—")], ["Executora", esc(lv.executora || "—")], ["Atividade", esc(lv.atividade || "—")],
+    ["Local", esc([lv.local, lv.km ? "km " + lv.km : "", lv.sentido ? "sentido " + lv.sentido : ""].filter(Boolean).join(" · ") || "—")], ["Encarregado", esc(lv.encarregado || "—")], ["Inspetor", esc(lv.inspetor || "—")],
+    ["Emissão", `${brD(lv.emissao || lv.data)} · Rev. ${lv.revisao || 0}${lv.revisao ? " (corrigida em " + brD(lv.revisada_em) + ")" : ""}`]];
+  // Rev. 10: coordenada do registro (pelo km) para todos; local do preenchimento (GPS do aparelho) só para o admin
+  const f6 = (n) => Number(n).toFixed(6), gm = (la, lo) => `<a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">${f6(la)}, ${f6(lo)}</a>`;
+  if (lv.lat != null) cab.push(["Coordenada", `${gm(lv.lat, lv.lon)} <small style="color:var(--mut)">${lv.gps_fonte === "km" ? "(pelo km)" : lv.gps_fonte === "ponto" ? "(do local cadastrado)" : ""}</small>`]);
+  if (papel() === "admin" && !simulando()) {
+    try {
+      const { data: g } = await sb.from("lvs_gps").select("lat,lon,prec,capturado_em,origem").eq("lv_id", id).maybeSingle();
+      let t = "—";
+      if (g) {
+        const r = Math.PI / 180, d = lv.lat != null ? 2 * 6371 * Math.asin(Math.sqrt(Math.sin((lv.lat - g.lat) * r / 2) ** 2 + Math.cos(g.lat * r) * Math.cos(lv.lat * r) * Math.sin((lv.lon - g.lon) * r / 2) ** 2)) : null;
+        t = `${gm(g.lat, g.lon)}${g.prec ? ` (±${g.prec} m)` : ""}${d == null ? "" : d < 1 ? ` · a ${Math.round(d * 1000)} m do registro` : ` · a ${d.toFixed(d < 10 ? 1 : 0).replace(".", ",")} km do registro`}${String(g.origem || "").startsWith("migracao") ? " · coordenada antiga do registro" : ""}`;
+      }
+      cab.push(["📱 Preenchimento", `${t} <small style="color:var(--mut)">(só o administrador vê)</small>`]);
+    } catch {}
+  }
+  let corpo = "";
+  if (!ia) {
+    const grupos = new Map();
+    for (const r of lv.respostas || []) { const k = r.grupo_num || 0; if (!grupos.has(k)) grupos.set(k, { nome: r.grupo, itens: [] }); grupos.get(k).itens.push(r); }
+    corpo = `<div class="card"><b>Resultado</b><div class="kv" style="margin-top:6px"><i>Conformidade</i><span>${lv.conformidade == null ? "—" : String(lv.conformidade).replace(".", ",") + "%"} · C ${lv.qtd_c} · CI ${lv.qtd_ci} · OBS ${lv.qtd_nc} · NA ${lv.qtd_na}</span></div></div>`
+      + [...grupos.entries()].sort((a, b) => a[0] - b[0]).map(([n, g]) => {
+        const cg = {}; g.itens.forEach((i) => { cg[i.resposta] = (cg[i.resposta] || 0) + 1; });
+        return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}. ${esc(g.nome || "")}</b><small style="color:var(--mut)">${Object.entries(cg).map(([k, v]) => k + " " + v).join(" · ")}</small></div>
+          ${g.itens.map((i) => `<div class="q"><span>${esc(i.item)} ${esc(i.pergunta || "")}</span><span class="pil ${esc(i.resposta)}">${i.resposta === "NC" ? "OBS" : esc(i.resposta)}</span></div>
+            ${i.resposta === "NC" || i.resposta === "CI" ? `<div class="det${ncs.find((n) => n.item === i.item)?.status === "Encerrada" ? " enc" : ""}">${obsLink(ncs.find((n) => n.item === i.item))}${i.descricao ? `<b>Descrição:</b> ${esc(i.descricao)}<br>` : ""}${i.sugestao ? `<b>Sugestão de correção:</b> ${esc(i.sugestao)}<br>` : ""}${i.acoes ? `<b>Ações corretivas:</b> ${esc(i.acoes)}<br>` : ""}${i.gravidade ? `<b>Gravidade:</b> ${esc(i.gravidade)}` : ""}${i.prazo_dias != null ? ` · <b>Prazo:</b> ${esc(i.prazo_dias)} dia(s)` : ""}${fotos(i.fotos)}${fotos(i.fotos_correcao)}</div>` : ""}`).join("")}</div>`;
+      }).join("");
+  } else {
+    corpo = ncs.length ? ncs.map((n) => `<div class="card${n.status === "Encerrada" ? " enc" : ""}" data-ncid="${n.id}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(n.codigo)}</b><span class="pil ${n.tipo === "NC" ? "NC" : "CI"}">${n.tipo === "RA" ? "Registro de ação" : "OBS"}</span></div>
+      <div style="color:var(--mut);font-size:13px">${esc(n.grupo || "")}${n.status ? " · " + esc(n.status) : ""}${n.prazo_limite ? " · prazo " + brD(n.prazo_limite) : ""}</div>
+      <div class="det"><b>Descrição:</b> ${esc(n.descricao || "—")}${n.sugestao ? `<br><b>Recomendação:</b> ${esc(n.sugestao)}` : ""}${fotos(n.fotos)}</div></div>`).join("") : `<div class="card">Registro sem apontamentos.</div>`;
+  }
+  ov.innerHTML = `<div class="rtop"><button type="button" data-regfechar>‹ Voltar</button><b>${esc(lv.codigo)}</b></div>
+    <div class="ro"><span>👁 <b>Somente leitura</b> · ${esc(lv.codigo)} · Rev. ${lv.revisao || 0} · no banco</span>${pode ? `<button class="btn sm" type="button" data-regeditar>✏ Editar</button>` : ""}</div>
+    <div class="wrap">
+      <div class="row" style="display:flex;gap:6px;margin-bottom:10px">${lv.pdf_path ? `<button class="btn sec sm" type="button" data-pdf="${esc(lv.pdf_path)}" style="flex:1">⬇ PDF</button>` : ""}${!lv.importada ? `<button class="btn sec sm" type="button" data-word="${esc(lv.id)}" style="flex:1">📄 Word</button>` : ""}${lv.lat != null ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${lv.lat},${lv.lon}" style="flex:1;text-align:center">🗺 Mapa</a>` : ""}${!ia && ncs.length ? `<button class="btn sec sm" type="button" data-verdesv="${esc(lv.id)}" style="flex:1">OBS (${ncs.filter(aberto).length} em aberto)</button>` : ""}</div>
+      <div class="card"><b>Cabeçalho</b><div class="kv" style="margin-top:6px">${cab.map(([a, b]) => `<i>${a}</i><span>${b}</span>`).join("")}</div>${lv.obs ? `<div class="det" style="margin-top:8px"><b>Observações:</b> ${esc(lv.obs)}</div>` : ""}</div>
+      ${corpo}
+    </div>`;
+  ov.querySelectorAll("img[data-foto]").forEach(async (im) => { try { im.src = await urlAssinada(im.dataset.foto); im.onclick = () => window.open(im.src, "_blank"); } catch {} });
+  const ed = ov.querySelector("[data-regeditar]");
+  if (ed) ed.onclick = () => { if (confirm(`Reabrir ${lv.codigo} para correção? Ao concluir de novo, sai uma nova revisão do documento (e o e-mail da revisão).`)) location.href = `${ia ? "avulso.html" : "lv.html"}?editar=${encodeURIComponent(lv.id)}`; };
+}
+function fecharRegistro(){ const l = document.querySelectorAll(".regov"), ov = l[l.length - 1]; if (ov) { ov.remove(); if (l.length === 1) document.body.style.overflow = ""; } }
+addEventListener("popstate", () => fecharRegistro());
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-regfechar]")) { history.state?.reg ? history.back() : fecharRegistro(); return; }
+  if (e.target.closest("button,a,input,select,label,img,[data-trat]")) return;
+  const nc = e.target.closest("[data-ncid]"); if (nc) { abrirObs(Number(nc.dataset.ncid)); return; }   // Rev. 10: abre o registro da OBS
+  const rg = e.target.closest("[data-reg]"); if (rg && !LOTE) { abrirRegistro(rg.dataset.reg); }
+});
+
+/* Rev. 10 · registro da OBS (somente leitura): dados, apontamento, fotos e histórico até o encerramento (mais recentes primeiro) */
+async function abrirObs(id, semHistorico){
+  const x = DADOS.nc.find((r) => r.id === id); if (!x) return;
+  document.querySelector(".obsov")?.remove();
+  const ov = document.createElement("div"); ov.className = "regov obsov";
+  const lv = DADOS.lv.find((l) => l.id === x.lv_id);
+  const sp = situacaoPrazo(x.prazo_limite);
+  const h = (TRAT.get(x.id) || []).slice().sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
+  const quando = (d) => d ? new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+  const kv = [["Código", `<b>${esc(x.codigo)}</b>`], ["Situação", `<span class="tag ${esc(String(x.status).split(" ")[0])}">${esc(x.status)}</span>`],
+    ["Tipo", x.tipo === "CI" ? "Correção imediata (CI)" : x.tipo === "RA" ? "Registro de ação em campo (sem pendência)" : "OBS"],
+    ...(x.gravidade ? [["Gravidade", esc(x.gravidade)]] : []),
+    ...(x.tipo === "NC" ? [["Prazo", `${x.prazo_dias != null ? x.prazo_dias + " dia(s) úteis · " : ""}até ${x.prazo_limite ? dataBR(x.prazo_limite) : "—"}${aberto(x) ? ` · <span class="tag${vencida(x) ? " venc" : ""}">${esc(sp.txt)}</span>` : ""}`]] : []),
+    ["Origem", `${x.tipo_inspecao === "IA" ? "Registro avulso" : "LVI"} ${esc(lv?.codigo || "")}`],
+    ["Emitida em", quando(x.criada_em)], ["Inspeção", `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""}`],
+    ["Projeto", esc(x.projeto || lv?.projeto || "—")], ["Executora", esc(x.executora || lv?.executora || "—")], ["Atividade", esc(x.atividade || lv?.atividade || "—")],
+    ["Local", esc([x.local, x.km ? "km " + x.km : "", x.sentido].filter(Boolean).join(" · ") || "—")],
+    ["Inspetor", esc(x.inspetor || lv?.inspetor || "—")], ["Encarregado", esc(x.encarregado || lv?.encarregado || "—")]];
+  const fotosBox = (lista, rot, k) => lista?.length ? `<div class="card"><b>${rot}</b><div class="fts" data-ft="${k}" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${lista.map(() => `<div style="width:96px;height:96px;background:#eee;border-radius:6px"></div>`).join("")}</div></div>` : "";
+  const hist = h.length ? h.map(linhaHist).join("") : `<div class="hint">Ainda não há atualizações nesta OBS.</div>`;
+  ov.innerHTML = `<div class="rtop"><button type="button" data-regfechar>‹ Voltar</button><b>${esc(x.codigo)}</b></div>
+    <div class="ro"><span>👁 Registro da OBS · somente leitura</span>${aberto(x) || pendente(x) ? `<button class="btn sm" type="button" data-obstrat>💬 Encerrar ou enviar mensagem</button>` : ""}</div>
+    <div class="wrap">
+      <div class="prhead"><div class="lg">JGP</div><div><b class="prtit">Registro de OBS · SST</b><br><span>${esc(x.projeto || lv?.projeto || "SP-123")} · gerado em ${new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} por ${esc(PERFIL?.nome || "")}</span></div></div>
+      <div class="card${x.status === "Encerrada" ? " enc" : ""}"><div class="kv">${kv.map(([k, v]) => `<i${k === "Situação" ? " data-sit" : ""}>${k}</i><span${k === "Situação" ? " data-sit" : ""}>${v}</span>`).join("")}</div>
+        ${lv ? `<div style="margin-top:8px"><button class="btn sec sm" type="button" data-obslv="${esc(lv.id)}">Abrir ${x.tipo_inspecao === "IA" ? "o registro avulso" : "a LVI"} de origem</button></div>` : ""}</div>
+      <div class="card obspdf"><b>Gerar PDF</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sec sm" type="button" data-obsimp="ini">📄 Registro inicial</button><button class="btn sec sm" type="button" data-obsimp="hist">📄 Registro com histórico</button></div>
+        <span class="hint" style="display:block;margin-top:6px">Inicial: a OBS como foi emitida, sem as atualizações. Com histórico: inclui a situação atual e todas as atualizações até o encerramento.</span></div>
+      <div class="card"><b>Apontamento e sugestão de correção</b><div class="txt" style="margin-top:6px">${x.tipo_inspecao === "IA" ? `Registro avulso · ${esc(x.grupo || "")}` : `${esc(x.item || "")} · ${esc(x.grupo || "")} — ${esc(x.pergunta || "")}`}</div>
+        <div class="txt"><b>Descrição</b> ${esc(x.descricao || "—")}</div>${x.sugestao ? `<div class="txt"><b>Sugestão de correção</b> ${esc(x.sugestao)}</div>` : ""}${x.acoes ? `<div class="txt"><b>Ações</b> ${esc(x.acoes)}</div>` : ""}</div>
+      ${fotosBox(x.fotos, "Fotos do desvio", "f")}${fotosBox(x.fotos_correcao, "Fotos da correção", "c")}
+      <div class="card histcard"><b>Histórico de atualizações</b> <small style="color:var(--mut)">· mais recentes primeiro</small>
+        <div class="hist" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${hist}
+          <div class="ev sup"><div class="q"><b>OBS emitida</b> · ${quando(x.criada_em)}</div>Emitida na ${x.tipo_inspecao === "IA" ? "inspeção avulsa" : "LVI"} ${esc(lv?.codigo || "")}${x.inspetor ? " por " + esc(x.inspetor) : ""}.</div></div></div>
+    </div>`;
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  if (!semHistorico) history.pushState({ reg: "obs" + id }, "", location.href);
+  ov.querySelector("[data-obstrat]")?.addEventListener("click", () => abrirTratativa(id));
+  ov.querySelectorAll("[data-obsimp]").forEach((b) => b.addEventListener("click", () => pdfObs(id, b.dataset.obsimp === "hist", b)));
+  ov.querySelector("[data-obslv]")?.addEventListener("click", (e) => abrirRegistro(e.currentTarget.dataset.obslv));
+  // fotos e anexos (links temporários)
+  for (const [k, lista] of [["f", x.fotos], ["c", x.fotos_correcao]]) {
+    const box = ov.querySelector(`[data-ft="${k}"]`); if (!box || !lista?.length) continue;
+    try { const { data } = await sb.storage.from(BUCKET).createSignedUrls(lista, 3600);
+      box.innerHTML = (data || []).map((d) => d.signedUrl ? `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(d.signedUrl)}" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:6px"></a>` : "").join(""); } catch {}
+  }
+  for (const t of h.filter((t) => t.anexos?.length)) {
+    const box = ov.querySelector(`[data-anx="${t.id}"]`); if (!box) continue;
+    try { const { data } = await sb.storage.from(BUCKET).createSignedUrls(t.anexos, 3600);
+      box.innerHTML = (data || []).map((d, i) => !d.signedUrl ? "" : /\.pdf$/i.test(t.anexos[i]) ? `<a class="btn sec sm" href="${esc(d.signedUrl)}" target="_blank" rel="noopener">📄 PDF ${i + 1}</a>`
+        : `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(d.signedUrl)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:6px"></a>`).join(" "); } catch {}
+  }
+}
+// "PDF" do registro da OBS: imprime só a ficha (no celular, Compartilhar › Salvar em Arquivos / PDF)
+// PDF do registro da OBS: gerado no aparelho (jsPDF) e aberto no visualizador de PDF
+let OBSPDF_CARREGADO = null;
+function carregarObsPdf(){
+  if (window.gerarPdfObs) return Promise.resolve();
+  return OBSPDF_CARREGADO ||= new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "obspdf.js"; sc.onload = ok; sc.onerror = () => { OBSPDF_CARREGADO = null; erro(new Error("Não foi possível carregar o gerador de PDF.")); }; document.head.appendChild(sc); });
+}
+async function fotoDataURL(path){
+  try { const d = await sb.storage.from(BUCKET).download(path); if (d.error) return null;
+    return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(d.data); }); } catch { return null; }
+}
+async function pdfObs(id, comHist, btn){
+  const x = DADOS.nc.find((r) => r.id === id); if (!x) return;
+  // a janela é aberta já no toque (senão o navegador bloqueia); o PDF entra nela quando ficar pronto
+  let w = null; try { w = window.open("", "_blank"); if (w) w.document.write('<meta name="viewport" content="width=device-width"><p style="font:16px system-ui;padding:24px">Gerando o PDF…</p>'); } catch { w = null; }
+  const txt = btn?.innerHTML; if (btn) { btn.disabled = true; btn.textContent = "Gerando PDF…"; }
+  try {
+    await carregarObsPdf();
+    const lv = DADOS.lv.find((l) => l.id === x.lv_id), ia = x.tipo_inspecao === "IA";
+    const h = (TRAT.get(x.id) || []).slice().sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
+    const quando = (d) => d ? new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+    const kv = [["Código", x.codigo], ...(comHist ? [["Situação", x.status]] : []),
+      ["Tipo", x.tipo === "CI" ? "Correção imediata (CI)" : x.tipo === "RA" ? "Registro de ação em campo (sem pendência)" : "OBS"],
+      ...(x.gravidade ? [["Gravidade", x.gravidade]] : []),
+      ...(x.tipo === "NC" ? [["Prazo", `${x.prazo_dias != null ? x.prazo_dias + " dia(s) úteis · " : ""}até ${x.prazo_limite ? dataBR(x.prazo_limite) : "—"}`]] : []),
+      ["Origem", `${ia ? "Registro avulso" : "LVI"} ${lv?.codigo || ""}`], ["Emitida em", quando(x.criada_em)], ["Inspeção", `${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""}`],
+      ["Projeto", x.projeto || lv?.projeto || "—"], ["Executora", x.executora || lv?.executora || "—"], ["Atividade", x.atividade || lv?.atividade || "—"],
+      ["Local", [x.local, x.km ? "km " + x.km : "", x.sentido].filter(Boolean).join(" · ") || "—"], ["Inspetor", x.inspetor || lv?.inspetor || "—"], ["Encarregado", x.encarregado || lv?.encarregado || "—"]];
+    const imgs = async (l) => (await Promise.all((l || []).filter((p) => /\.(jpe?g|png)$/i.test(p)).map(fotoDataURL))).filter(Boolean);
+    const COR = { aceite: [230,244,234], encerramento_direto: [230,244,234], rejeicao: [253,236,234], prorrogacao_rejeitada: [253,236,234] };
+    const VERIF = { regularizada: "Regularizada", persiste: "Persiste", parcial: "Parcial" };
+    let hist = null;
+    if (comHist) {
+      hist = [];
+      for (const t of h) {
+        const exec = DA_EXECUTORA.has(t.tipo), extras = [], excor = [];
+        if (t.nova_data) { extras.push(`${t.tipo === "prorrogacao" ? "Novo prazo proposto" : "Novo prazo concedido"}: ${dataBR(t.nova_data)}`); excor.push([29,29,31]); }
+        if (exec && t.prazo_ref) { extras.push(`Enviado ${t.dentro_prazo ? "dentro" : "fora"} do prazo (prazo ${dataBR(t.prazo_ref)})`); excor.push(t.dentro_prazo ? [27,127,59] : [179,38,30]); }
+        const links = (t.anexos || []).filter((a) => !/\.(jpe?g|png)$/i.test(a)).map((a, i, l) => ({ t: `📎 Abrir anexo${l.length > 1 ? " " + (i + 1) : ""} (${(a.split(".").pop() || "").toUpperCase()}) no app`,
+          url: `${location.origin}${location.pathname}?obs=${x.id}&anexo=${encodeURIComponent(a)}` }));
+        hist.push({ dir: !exec, cor: COR[t.tipo] || (exec ? [242,242,247] : [232,240,254]),
+          tit: (ROT_TRAT[t.tipo] || t.tipo) + (t.tipo === "verificacao" && VERIF[t.situacao] ? " · " + VERIF[t.situacao] : ""),
+          meta: `${t.usuario_nome || ""}${t.papel ? " (" + t.papel + ")" : ""} · ${dataHoraBR(t.criado_em)}`, texto: t.texto || "", extras, excor, links, imgs: await imgs(t.anexos) });
+      }
+      hist.push({ dir: true, cor: [232,240,254], tit: "OBS emitida", meta: quando(x.criada_em), texto: `Emitida na ${ia ? "inspeção avulsa" : "LVI"} ${lv?.codigo || ""}${x.inspetor ? " por " + x.inspetor : ""}.`, imgs: [] });
+    }
+    const agora = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const blob = window.gerarPdfObs({
+      titulo: comHist ? "Registro de OBS com histórico · SST" : "Registro inicial de OBS · SST",
+      sub: `${x.projeto || lv?.projeto || "SP-123"} · gerado em ${agora} por ${PERFIL?.nome || ""}`, rodape: x.codigo,
+      kv, enc: comHist && x.status === "Encerrada",
+      ap: ia ? `Registro avulso · ${x.grupo || ""}` : `${x.item || ""} · ${x.grupo || ""} — ${x.pergunta || ""}`, desc: x.descricao, sug: x.sugestao, acoes: x.acoes,
+      fotos: [{ rot: "Fotos do desvio", imgs: await imgs(x.fotos) }, { rot: "Fotos da correção", imgs: await imgs(x.fotos_correcao) }], hist });
+    const nome = String(x.codigo).replace(/^#/, "").replace(/[\\/:*?"<>|]/g, "_") + (comHist ? "_histórico" : "") + ".pdf";
+    const url = URL.createObjectURL(new File([blob], nome, { type: "application/pdf" }));
+    if (w && !w.closed) w.location.href = url;
+    else { const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 600000);
+  } catch (e) { try { w?.close(); } catch {} alert("Não foi possível gerar o PDF: " + amigavel(e)); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = txt; } }
+}
 function cartaoNC(x){
   const admin = papel() === "admin";
   const prazo = x.tipo === "NC" && x.prazo_limite ? `<span class="tag${vencida(x) ? " venc" : ""}">${vencida(x) ? "Vencido · " : "Prazo "}${dataBR(x.prazo_limite)}</span>` : "";
   const nf = (x.fotos?.length || 0) + (x.fotos_correcao?.length || 0);
   const verif = (TRAT?.get?.(x.id) || []).filter((t) => t.tipo === "verificacao").slice(-1)[0];
-  return `<div class="item${x.tipo === "CI" ? " ci" : x.tipo === "RA" ? " ra" : ""}">
+  return `<div class="item${x.tipo === "CI" ? " ci" : x.tipo === "RA" ? " ra" : ""}${x.status === "Encerrada" ? " enc" : ""}" data-ncid="${x.id}" title="Toque para ver a OBS">
     <div class="l1"><span class="cod">${esc(x.codigo)}</span><span class="tag ${x.tipo}">${x.tipo === "RA" ? "Registro de ação" : x.tipo}</span>${x.reincidente_de ? `<span class="tag venc">Reincidente</span>` : ""}${verif ? `<span class="tag ver">🔎 Verificada em campo ${dataBR(String(verif.criado_em).slice(0, 10))}: ${esc({ regularizada: "regularizada", persiste: "persiste", parcial: "parcial" }[verif.situacao] || "")}</span>` : ""}${x.gravidade ? `<span class="tag ${esc(x.gravidade)}">${esc(x.gravidade)}</span>` : ""}${prazo}<span class="tag ${esc(x.status)}">${esc(x.status)}</span></div>
     <div class="meta">${PERTO && x._dist != null ? `<b>📍 a ${Math.round(x._dist)} m</b> · ` : ""}${cabecalho(x)}</div>
     <div class="perg">${x.tipo_inspecao === "IA" ? `Registro avulso · ${esc(x.grupo)}` : `${esc(x.item)} · ${esc(x.grupo)} — ${esc(x.pergunta)}`}</div>
     <div class="txt"><b>Descrição</b>${esc(x.descricao)}</div>
-    ${x.tipo === "NC" ? `<div class="txt"><b>${x.tipo_inspecao === "IA" ? "Recomendação de correção" : "Sugestão de correção"}</b>${esc(x.sugestao)}</div>` : `<div class="txt"><b>Ações corretivas</b>${esc(x.acoes)}</div>`}
+    ${x.tipo === "NC" ? `<div class="txt"><b>${x.tipo_inspecao === "IA" ? "Sugestão de correção" : "Sugestão de correção"}</b>${esc(x.sugestao)}</div>` : `<div class="txt"><b>Ações corretivas</b>${esc(x.acoes)}</div>`}
     ${ultimaTratativa(x)}
     <div class="fotos" id="fotos${x.id}"></div>
     <div class="acts">
@@ -1117,20 +1427,20 @@ async function abrirTratativa(id){
     form = `<label class="f">Motivo do envio<select id="tMotivo">${MOTIVOS.map(([v, t]) => `<option value="${v}"${bloqueia && (v === "solicitacao" || v === "prorrogacao") ? " disabled" : ""}>${t}</option>`).join("")}</select></label>
       ${bloqueia ? `<p class="hint">Já existe um pedido de ${x.status === PRORROG ? "prorrogação" : "encerramento"} aguardando avaliação. Enquanto isso, você pode enviar informações.</p>` : ""}
       <label class="f" id="tDataBox" hidden style="margin-top:8px">Novo prazo proposto<input type="date" id="tData" min="${addDias(hojeISO(), 1)}"></label>
-      <label class="f" style="margin-top:8px"><span id="tRot">O que foi corrigido</span> (obrigatório)<textarea id="tTexto"></textarea></label>
+      <label class="f" style="margin-top:8px"><span id="tRot">O que foi corrigido</span> (obrigatório)<textarea maxlength="4000" id="tTexto"></textarea></label>
       ${blocoFotosHTML()}
       <div class="btns"><button class="btn" type="button" id="tEnviar">Enviar</button></div><p class="hint" id="tMsg"></p>`;
   } else if (pendente(x) && avaliador()) {
     const ped = [...h].reverse().find((t) => t.tipo === "solicitacao" || t.tipo === "prorrogacao");
     form = x.status === PRORROG
       ? `<label class="f">Novo prazo (proposto pela executora: ${ped?.nova_data ? dataBR(ped.nova_data) : "—"})<input type="date" id="tData" value="${esc(ped?.nova_data || "")}" min="${addDias(hojeISO(), 1)}"></label>
-         <label class="f" style="margin-top:8px">Resposta ao pedido (obrigatória)<textarea id="tTexto" placeholder="Ex.: prazo concedido até… / Não há justificativa para…"></textarea></label>
+         <label class="f" style="margin-top:8px">Resposta ao pedido (obrigatória)<textarea maxlength="4000" id="tTexto" placeholder="Ex.: prazo concedido até… / Não há justificativa para…"></textarea></label>
          <div class="btns"><button class="btn ok" type="button" id="tAceitar">Aceitar prorrogação</button><button class="btn no" type="button" id="tRejeitar">Rejeitar (mantém o prazo)</button></div><p class="hint" id="tMsg"></p>`
-      : `<label class="f">Resposta ao pedido (obrigatória)<textarea id="tTexto" placeholder="Ex.: verificado em campo, correção adequada. / Faltou evidência de…"></textarea></label>
+      : `<label class="f">Resposta ao pedido (obrigatória)<textarea maxlength="4000" id="tTexto" placeholder="Ex.: verificado em campo, correção adequada. / Faltou evidência de…"></textarea></label>
          <div class="btns"><button class="btn ok" type="button" id="tAceitar">Aceitar e encerrar</button><button class="btn no" type="button" id="tRejeitar">Rejeitar (volta para Aberta)</button></div><p class="hint" id="tMsg"></p>`;
   } else if (avaliador() && x.tipo === "NC" && aberto(x)) {
     form = `<label class="f">O que deseja fazer<select id="sAcao"><option value="encerramento_direto">Encerrar a OBS (verificado pela supervisão)</option><option value="mensagem">Enviar mensagem à executora</option></select></label>
-      <label class="f" style="margin-top:8px"><span id="sRot">O que foi verificado</span> (obrigatório)<textarea id="tTexto"></textarea></label>
+      <label class="f" style="margin-top:8px"><span id="sRot">O que foi verificado</span> (obrigatório)<textarea maxlength="4000" id="tTexto"></textarea></label>
       ${blocoFotosHTML()}
       <div class="btns"><button class="btn ok" type="button" id="sEnviar">Encerrar OBS</button></div><p class="hint" id="tMsg"></p>`;
   } else if (pendente(x)) form = `<p class="hint">Pedido enviado. Aguardando a avaliação do inspetor ou do administrador.</p>`;
@@ -1181,7 +1491,9 @@ function addArqs(lista){
   }
   mostrarArqs();
 }
-function fecharTratativa(){ $("#modal").hidden = true; document.body.style.overflow = ""; NC_ABERTA = null; }
+function fecharTratativa(){ $("#modal").hidden = true; if (!document.querySelector(".regov")) document.body.style.overflow = ""; NC_ABERTA = null; }
+// Rev. 10: depois de enviar/encerrar, recarrega e atualiza o registro da OBS aberto por baixo (o histórico já mostra a nova entrada)
+async function posTratativa(){ const id = NC_ABERTA?.id; fecharTratativa(); await carregar(); if (id && document.querySelector(".obsov")) await abrirObs(id, true); }
 $("#mFechar").addEventListener("click", fecharTratativa);
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecharTratativa(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) fecharTratativa(); });
@@ -1198,7 +1510,7 @@ async function prepararArquivo(f){
     return { blob, ext: "jpg", tipo: "image/jpeg" };
   } catch { return { blob: f, ext: (f.name.split(".").pop() || "jpg").toLowerCase(), tipo: f.type }; }
 }
-const msgErro = (er) => String(er?.message || er).replace(/^[A-Z_]+:\s*/, "");
+const msgErro = (er) => amigavel(er);   // Rev. 10: texto simples; detalhe vai para o registro de erros
 async function subirArqs(x){
   const paths = [];
   for (let i = 0; i < ARQS.length; i++) {
@@ -1222,7 +1534,7 @@ async function enviarSupervisao(){
     $("#tMsg").textContent = "Registrando…";
     const { error } = await sb.rpc("acao_supervisao", { p_nc: x.id, p_tipo: acao, p_texto: texto, p_anexos: paths });
     if (error) throw error;
-    fecharTratativa(); await carregar();
+    await posTratativa();
   } catch (er) { $("#tMsg").textContent = "Não foi possível gravar: " + msgErro(er); b.disabled = false; }
 }
 async function enviarResposta(){
@@ -1236,7 +1548,7 @@ async function enviarResposta(){
     $("#tMsg").textContent = "Registrando…";
     const { error } = await sb.rpc("registrar_tratativa", { p_nc: x.id, p_tipo: motivo, p_texto: texto, p_anexos: paths, p_nova_data: motivo === "prorrogacao" ? data : null });
     if (error) throw error;
-    fecharTratativa(); await carregar();
+    await posTratativa();
     alert({ solicitacao: "Pedido de encerramento enviado. O inspetor ou o administrador vai avaliar.", prorrogacao: "Pedido de prorrogação enviado. O inspetor ou o administrador vai avaliar.",
             informacao: "Informação registrada no histórico da OBS.", outro: "Mensagem registrada no histórico da OBS." }[motivo]);
   } catch (er) { $("#tMsg").textContent = "Não foi possível enviar: " + msgErro(er); b.disabled = false; }
@@ -1251,7 +1563,7 @@ async function avaliarPedido(aceitar){
   $("#tAceitar").disabled = $("#tRejeitar").disabled = true; $("#tMsg").textContent = "Gravando…";
   const { error } = await sb.rpc("avaliar_pedido", { p_nc: x.id, p_aceitar: aceitar, p_texto: texto, p_nova_data: prorrog && aceitar ? data : null });
   if (error) { $("#tMsg").textContent = "Não foi possível gravar: " + msgErro(error); $("#tAceitar").disabled = $("#tRejeitar").disabled = false; return; }
-  fecharTratativa(); await carregar();
+  await posTratativa();
 }
 $("#mForm").addEventListener("click", (e) => {
   if (e.target.id === "tEnviar") enviarResposta();
@@ -1316,7 +1628,7 @@ $("#loteBaixar").addEventListener("click", async () => {
     b.textContent = "Compactando…";
     baixarBlob(await z.generateAsync({ type: "blob" }), `Inspecoes_SST_${new Date().toISOString().slice(0, 10)}.zip`);
     if (falhas.length) alert("O arquivo foi baixado, mas alguns itens não entraram (veja o LEIA-ME.txt dentro do .zip):\n" + falhas.join("\n"));
-  } catch (er) { alert("Não foi possível montar o arquivo: " + (er.message || er)); }
+  } catch (er) { alert("Não foi possível montar o arquivo: " + (amigavel(er))); }
   finally { b.textContent = "Baixar .zip"; atualizarLote(); }
 });
 let AP_ID = null;
@@ -1326,7 +1638,7 @@ document.addEventListener("click", async (e) => {
   const w = e.target.closest("[data-word]");
   if (w) {
     const lv = DADOS.lv.find((r) => r.id === w.dataset.word); w.disabled = true; const t = w.textContent; w.textContent = "Gerando…";
-    try { baixarBlob(await wordDaLv(lv.id), nomeArq(lv.codigo) + ".docx"); } catch (er) { alert("Não foi possível gerar o Word: " + (er.message || er)); }
+    try { baixarBlob(await wordDaLv(lv.id), nomeArq(lv.codigo) + ".docx"); } catch (er) { alert("Não foi possível gerar o Word: " + (amigavel(er))); }
     finally { w.disabled = false; w.textContent = t; }
     return;
   }
@@ -1345,16 +1657,34 @@ $("#fApagar").addEventListener("submit", async (e) => {
   if (j.length < 10) { $("#apMsg").textContent = "Escreva a justificativa (mínimo de 10 caracteres)."; return; }
   $("#apOk").disabled = true; $("#apMsg").textContent = "Apagando…";
   const { data, error } = await sb.rpc("excluir_lv", { p_id: AP_ID, p_justificativa: j });
-  if (error) { $("#apMsg").textContent = "Não foi possível apagar: " + error.message; $("#apOk").disabled = false; return; }
+  if (error) { $("#apMsg").textContent = "Não foi possível apagar: " + amigavel(error); $("#apOk").disabled = false; return; }
   if (MODO_TESTE && papel() === "admin") { try { await removerPasta(AP_ID); } catch {} }
   $("#dlgApagar").close();
   alert(`LVI ${data.codigo} apagada.` + (MODO_TESTE ? "" : data.numero_reservado ? "\nO número dela não será reaproveitado (não era a última)." : "\nComo era a última LVI, o número volta a ficar livre."));
   carregar();
 });
+/* Rev. 10 · registro de ações sensíveis (tabela auditoria; só o admin lê) */
+let AUD = [];
+async function carregarAuditoria(){
+  const box = $("#audLista"); if (!box) return; box.innerHTML = `<p class="hint">Carregando…</p>`;
+  const de = new Date(Date.now() - Number($("#audDias").value || 30) * 864e5).toISOString();
+  const { data, error } = await sb.from("auditoria").select("criado_em,usuario,papel,acao,alvo,detalhe").gte("criado_em", de).order("criado_em", { ascending: false }).limit(500);
+  if (error) { box.innerHTML = `<p class="hint">Não foi possível carregar: ${esc(amigavel(error))}</p>`; return; }
+  AUD = data || []; mostrarAuditoria();
+}
+function mostrarAuditoria(){
+  const q = ($("#audBusca").value || "").trim().toLowerCase();
+  const l = AUD.filter((x) => !q || [x.usuario, x.papel, x.acao, x.alvo, x.detalhe].join(" ").toLowerCase().includes(q));
+  const quando = (d) => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  $("#audLista").innerHTML = l.length ? l.map((x) => `<div class="lsi"><span><b>${esc(x.acao)}</b>${x.alvo ? ` · ${esc(x.alvo)}` : ""}<br><small>${quando(x.criado_em)} · ${esc(x.usuario || "sistema")}${x.papel ? ` (${esc(x.papel)})` : ""}${x.detalhe ? ` · ${esc(x.detalhe)}` : ""}</small></span></div>`).join("")
+    : `<p class="hint">Nenhuma ação registrada no período.</p>`;
+}
+$("#audDias")?.addEventListener("change", carregarAuditoria);
+$("#audBusca")?.addEventListener("input", mostrarAuditoria);
 async function carregarExcluidas(){
   const box = $("#exclLista"); box.innerHTML = `<p class="hint">Carregando…</p>`;
   const { data, error } = await sb.from("lvs_excluidas").select("id,codigo,data,inspetor,pdf_path,justificativa,reserva_numero,excluida_por_nome,excluida_em,observacoes").order("excluida_em", { ascending: false });
-  if (error) { box.innerHTML = `<p class="hint">Não foi possível carregar: ${esc(error.message)}</p>`; return; }
+  if (error) { box.innerHTML = `<p class="hint">Não foi possível carregar: ${esc(amigavel(error))}</p>`; return; }
   box.innerHTML = data.length ? data.map((x) => `<div class="excl"><span class="cod">${esc(x.codigo)}</span>
     <div class="hint">${dataBR(x.data)} · Inspetor: ${esc(x.inspetor || "—")} · ${(x.observacoes || []).length} OBS guardada${(x.observacoes || []).length === 1 ? "" : "s"}</div>
     <div class="j"><b>Justificativa:</b> ${esc(x.justificativa)}</div>
@@ -1365,8 +1695,8 @@ async function carregarExcluidas(){
 let MAPA = null, CAMADA = null, LEAFLET_OK = null;
 function carregarLeaflet(){
   if (!LEAFLET_OK) LEAFLET_OK = new Promise((ok, falha) => {
-    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.css"; document.head.appendChild(css);
-    const js = document.createElement("script"); js.src = LEAFLET + "leaflet.js"; js.onload = ok; js.onerror = () => { LEAFLET_OK = null; falha(); }; document.head.appendChild(js);
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.css"; comSRI(css, css.href); document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = LEAFLET + "leaflet.js"; comSRI(js, js.src); js.onload = ok; js.onerror = () => { LEAFLET_OK = null; falha(); }; document.head.appendChild(js);
   });
   return LEAFLET_OK;
 }
@@ -1384,6 +1714,28 @@ async function mapaInspecoes(lv){
       sb.from("listas_formulario").select("nome,lat,lon,ativo,tipo").eq("tipo", "ponto").then(({ data }) => Eixo.locais(MAPA, (data || []).filter((x) => x.ativo), loc));
       ex.grupo.eachLayer((l) => l.bringToBack && l.bringToBack());
     }
+    // Rev. 9 (v3d): "📍 Onde estou" — posição em relação ao eixo e OBS em aberto a até 500 m
+    if (window.Eixo) {
+      const camObs = L.layerGroup().addTo(MAPA);
+      const oe = Eixo.ondeEstou(MAPA, {
+        aoDesligar: () => camObs.clearLayers(),
+        aoMudar: async (lat, lon) => {
+          try {
+            const d = 0.006;
+            const { data } = await sb.from("vw_nao_conformidades").select("id,codigo,descricao,lat,lon,status,tipo,prazo_limite,local,km").eq("teste", MODO_TESTE).eq("tipo", "NC")
+              .in("status", ["Aberta", "Em atendimento", PEDIDO, PRORROG]).gte("lat", lat - d).lte("lat", lat + d).gte("lon", lon - d).lte("lon", lon + d).limit(300);
+            const perto = (data || []).filter((x) => x.lat != null).map((x) => ({ ...x, m: distM({ lat, lon }, x) })).filter((x) => x.m <= RAIO_PERTO).sort((a, b) => a.m - b.m);
+            camObs.clearLayers();
+            for (const x of perto) {
+              const venc = x.prazo_limite && x.prazo_limite < hojeISO();
+              L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "", html: `<div style="width:16px;height:16px;transform:rotate(45deg);background:${venc ? "#7f0000" : "#c62828"};border:2px solid #fff;box-shadow:0 0 0 1px #c62828"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] }) })
+                .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${esc(x.status)}${x.prazo_limite ? " · prazo " + dataBR(x.prazo_limite) + (venc ? " (vencido)" : "") : ""}<br>${esc(x.descricao || "")}<br><small>a ${Math.round(x.m)} m de você</small></div>`).addTo(camObs);
+            }
+            oe.extra(perto.length ? ` · <b style="color:#c62828">${perto.length} OBS em aberto</b> a até ${RAIO_PERTO} m · <a href="index.html?perto=1#/obs">ver lista</a>` : ` · nenhuma OBS em aberto a até ${RAIO_PERTO} m`);
+          } catch {}
+        }
+      });
+    }
     CAMADA = L.layerGroup().addTo(MAPA);
   }
   CAMADA.clearLayers();
@@ -1393,7 +1745,7 @@ async function mapaInspecoes(lv){
     const ab = DADOS.nc.filter((n) => n.lv_id === x.id && aberto(n)).length;
     const pct = x.conformidade == null ? "—" : String(x.conformidade).replace(".", ",") + "%";
     CAMADA.addLayer(L.circleMarker([x.lat, x.lon], { radius: 8, color: "#fff", weight: 2, fillColor: cor(x), fillOpacity: .92 })
-      .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""} · ${esc(x.local || "")}${x.km ? " · km " + esc(x.km) + (x.sentido ? " (" + esc(x.sentido) + ")" : "") : ""}<br>${esc(x.atividade || "")} · ${esc(x.inspetor || "")}<br>${x.tipo === "IA" ? `${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}` : `Conformidade ${pct} · NC ${x.qtd_nc}`} · ${ab} OBS em aberto</div>`));
+      .bindPopup(`<div class="mpop"><b>${esc(x.codigo)}</b><br>${dataBR(x.data)}${x.hora ? " " + String(x.hora).slice(0, 5) : ""} · ${esc(x.local || "")}${x.km ? " · km " + esc(x.km) + (x.sentido ? " (" + esc(x.sentido) + ")" : "") : ""}<br>${esc(x.atividade || "")} · ${esc(x.inspetor || "")}<br>${x.tipo === "IA" ? `${x.qtd_nc} apontamento${x.qtd_nc === 1 ? "" : "s"}` : `Conformidade ${pct} · ${x.qtd_nc} OBS`} · ${ab} em aberto</div>`));
     lim.push([x.lat, x.lon]);
   }
   if (lim.length) MAPA.fitBounds(lim, { padding: [30, 30], maxZoom: 15 }); else if (window.Eixo) MAPA.fitBounds(L.latLngBounds(Object.values(Eixo.SEGS).flat()), { padding: [20, 20] }); else MAPA.setView([-23.55, -46.63], 9);
@@ -1405,9 +1757,9 @@ document.addEventListener("click", async (e) => {
   if (tr) { abrirTratativa(Number(tr.dataset.trat)); return; }
   if (e.target.id === "verPedidos") { INSP_SEL = null; $("#fStatus").value = "__pedidos"; irPara("obs"); return; }
   const vd = e.target.closest("[data-verdesv]");
-  if (vd) { INSP_SEL = vd.dataset.verdesv; $("#fStatus").value = ""; irPara("obs"); return; }
+  if (vd) { fecharRegistro(); INSP_SEL = vd.dataset.verdesv; $("#fStatus").value = ""; irPara("obs"); return; }
   const pdf = e.target.closest("[data-pdf]");
-  if (pdf) { const w = window.open("", "_blank"); try { const u = await urlAssinada(pdf.dataset.pdf); if (w) w.location = u; else location.href = u; } catch (er) { if (w) w.close(); alert("Não foi possível abrir o PDF: " + er.message); } return; }
+  if (pdf) { const w = window.open("", "_blank"); try { const u = await urlAssinada(pdf.dataset.pdf); if (w) w.location = u; else location.href = u; } catch (er) { if (w) w.close(); alert("Não foi possível abrir o PDF: " + amigavel(er)); } return; }
   const ap = e.target.closest("[data-apagar]");
   if (ap) {
     if (bloqueioSim()) return;
@@ -1420,7 +1772,7 @@ document.addEventListener("click", async (e) => {
       const { error } = await sb.from("lvs").delete().eq("id", lv.id);
       if (error) throw error;
       await carregar();
-    } catch (er) { alert("Não foi possível apagar: " + er.message); ap.disabled = false; ap.textContent = "Apagar"; }
+    } catch (er) { alert("Não foi possível apagar: " + amigavel(er)); ap.disabled = false; ap.textContent = "Apagar"; }
     return;
   }
   const bf = e.target.closest("[data-fotos]");
@@ -1429,7 +1781,7 @@ document.addEventListener("click", async (e) => {
     bf.disabled = true; bf.textContent = "Carregando…";
     const paths = [...(x.fotos || []), ...(x.fotos_correcao || [])];
     const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
-    if (error) { alert("Erro ao carregar fotos: " + error.message); bf.disabled = false; bf.textContent = "Ver fotos"; return; }
+    if (error) { alert("Erro ao carregar fotos: " + amigavel(error)); bf.disabled = false; bf.textContent = "Ver fotos"; return; }
     box.innerHTML = data.filter((d) => d.signedUrl).map((d, i) => /\.pdf$/i.test(d.path || paths[i] || "") ? `<a class="pdfa" href="${esc(d.signedUrl)}" target="_blank" rel="noopener">📎 Abrir PDF</a>` : `<a href="${esc(d.signedUrl)}" target="_blank" rel="noopener" title="${i < (x.fotos?.length || 0) ? "Foto da OBS" : "Foto da correção"}"><img src="${esc(d.signedUrl)}" alt=""></a>`).join("");
     bf.remove();
   }
@@ -1441,14 +1793,14 @@ $("#listaDesv").addEventListener("change", async (e) => {
   s.disabled = true;
   const { error } = await sb.from("nao_conformidades").update({ status: s.value, atualizada_em: new Date().toISOString() }).eq("id", id);
   s.disabled = false;
-  if (error) { alert("Não foi possível alterar: " + error.message); s.value = antes; return; }
+  if (error) { alert("Não foi possível alterar: " + amigavel(error)); s.value = antes; return; }
   x.status = s.value; render();
 });
 
 /* ---------- apagar testes (admin, modo teste) ---------- */
 $("#btnApagarTestes").addEventListener("click", async () => {
   const { data: lvs, error } = await sb.from("lvs").select("id,codigo").eq("teste", true);
-  if (error) { alert("Erro: " + error.message); return; }
+  if (error) { alert("Erro: " + amigavel(error)); return; }
   if (!lvs.length) { alert("Não há inspeções de teste no banco."); return; }
   if (!confirm(`Apagar DEFINITIVAMENTE as ${lvs.length} inspeções de teste (de todos os usuários e de qualquer data), com OBS, fotos e PDFs?\n\nAs inspeções reais não são afetadas.`)) return;
   const b = $("#btnApagarTestes"); b.disabled = true;
@@ -1462,7 +1814,7 @@ $("#btnApagarTestes").addEventListener("click", async () => {
     if (e2) throw e2;
     alert(`Pronto: ${lvs.length} inspeç${lvs.length === 1 ? "ão" : "ões"} de teste apagada${lvs.length === 1 ? "" : "s"}, com OBS, fotos e PDFs. Para limpar também os rascunhos de teste do aparelho, desligue o modo teste no fim desta página.`);
     await carregar();
-  } catch (er) { alert("Não foi possível apagar tudo: " + er.message + "\nTente de novo."); }
+  } catch (er) { alert("Não foi possível apagar tudo: " + amigavel(er) + "\nTente de novo."); }
   finally { b.disabled = false; b.textContent = "Apagar todos os testes"; }
 });
 
@@ -1474,10 +1826,68 @@ function abrirAdm(foco){
   $("#simEmpresa").innerHTML = emps.map((v) => `<option${v === SIM?.empresa ? " selected" : ""}>${esc(v)}</option>`).join("");
   $("#simPapel").value = SIM?.papel || ""; $("#simEmpBox").hidden = $("#simPapel").value !== "executora";
   $("#admPainel").hidden = false; document.body.style.overflow = "hidden";
-  carregarSugestoes(); carregarListasAdm(); carregarExcluidas();
-  abaAdm(foco === "sug" ? "sug" : (() => { try { return sessionStorage.getItem("lvsst_aba_adm"); } catch { return null; } })() || "sim");
+  carregarListasAdm(); carregarExcluidas(); carregarAuditoria();
+  abaAdm((() => { try { const a = sessionStorage.getItem("lvsst_aba_adm"); return a === "sug" ? null : a; } catch { return null; } })() || "sim");
   if (foco === "sug") { const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" }; if (SIM?.papel && !$("#sugTela").value) $("#sugTela").value = "Tela inicial · visão " + rot[SIM.papel] + (SIM.papel === "executora" ? " (" + SIM.empresa + ")" : ""); setTimeout(() => $("#sugTexto").focus(), 50); }
 }
+/* ---------- Rev. 10: Admin › E-mails ---------- */
+const EM_GRUPOS = [
+  ["Pedidos da executora → supervisão", "Pedidos de encerramento e de prorrogação, informações e outros motivos", [["sup_para", "Para"], ["sup_cc", "Cópia"]]],
+  ["Emissões e respostas da supervisão → executora", "LVI, registro avulso (inclusive revisões), aceite, rejeição, encerramento e mensagem", [["exe_para", "Para"], ["exe_cc", "Cópia"]]],
+];
+let EMAILS_ADM = [];
+async function carregarEmailsAdm(){
+  if (!["admin", "inspetor"].includes(papel()) || !$("#emGrupos")) return;
+  const [{ data: l }, { data: cfg }, { data: lg }] = await Promise.all([
+    sb.from("emails_copia").select("*").order("email"), sb.from("emails_config").select("*").eq("id", 1).maybeSingle(),
+    sb.from("email_log").select("*").order("criado_em", { ascending: false }).limit(12)]);
+  EMAILS_ADM = l || [];
+  $("#emAtivo").checked = !!cfg?.envio_ativo; $("#emAtivo").disabled = papel() !== "admin";
+  $("#emAtivoBox").title = papel() === "admin" ? "" : "Só o administrador liga ou desliga o envio automático.";
+  $("#emGrupos").innerHTML = EM_GRUPOS.map(([t, sub, cols]) => `<div style="border:1px solid var(--line,#e4e4e8);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+    <b>${t}</b><div class="hint" style="margin:2px 0 8px">${sub}</div><div class="row" style="gap:12px;align-items:flex-start">
+    ${cols.map(([g, rot]) => `<div style="flex:1;min-width:220px"><div style="font-weight:700;font-size:13px;margin-bottom:4px">${rot}</div>
+      ${g === "exe_para" ? `<div class="hint" style="padding:5px 0;border-top:1px solid #f0f0f2">✓ encarregado cadastrado no registro (automático)</div>` : ""}
+      ${EMAILS_ADM.filter((x) => x.grupo === g).map((x) => `<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #f0f0f2;${x.ativo ? "" : "opacity:.5"}">
+        <span style="flex:1;word-break:break-all">${x.nome ? `<b>${esc(x.nome)}</b><br>` : ""}<small>${esc(x.email)}</small></span>
+        <button type="button" class="btn sec sm" data-emtog="${x.id}">${x.ativo ? "Pausar" : "Ativar"}</button><button type="button" class="btn sec sm" data-emdel="${x.id}" title="Apagar" style="color:#c62828">🗑</button></div>`).join("")}
+      <div style="display:flex;gap:4px;margin-top:6px"><input type="email" placeholder="nome@empresa.com.br" data-emnovo="${g}" style="flex:2;min-width:0"><input placeholder="Nome (opcional)" data-emnome="${g}" style="flex:1;min-width:0"><button type="button" class="btn sm" data-emadd="${g}">+</button></div></div>`).join("")}
+    </div></div>`).join("");
+  $("#emLog").innerHTML = (lg || []).length ? `<table style="width:100%;font-size:12px;border-collapse:collapse">${lg.map((x) => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap">${new Date(x.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td><td style="padding:3px 6px">${esc(x.codigo || x.evento)}</td><td style="padding:3px 6px">${esc(x.status)}${x.erro ? ": " + esc(x.erro) : ""}</td><td style="padding:3px 0">${esc([...(x.para || []), ...(x.cc || [])].join(", "))}</td></tr>`).join("")}</table>` : "Nenhum envio ainda.";
+}
+document.addEventListener("click", async (e) => {
+  const add = e.target.closest("[data-emadd]"), tog = e.target.closest("[data-emtog]"), del = e.target.closest("[data-emdel]");
+  if (!add && !tog && !del) return;
+  const msg = (t) => ($("#emMsg").textContent = t || "");
+  if (add) {
+    const g = add.dataset.emadd, em = $(`[data-emnovo="${g}"]`).value.trim().toLowerCase(), nome = $(`[data-emnome="${g}"]`).value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg("E-mail inválido. Ex.: nome@empresa.com.br"); return; }
+    const { error } = await sb.from("emails_copia").insert({ grupo: g, email: em, nome: nome || null });
+    if (error) { msg(/duplicate|unique/i.test(error.message) ? "Este e-mail já está nesta lista." : amigavel(error)); return; }
+  } else if (tog) {
+    const x = EMAILS_ADM.find((r) => String(r.id) === tog.dataset.emtog);
+    await sb.from("emails_copia").update({ ativo: !x.ativo }).eq("id", x.id);
+  } else {
+    const x = EMAILS_ADM.find((r) => String(r.id) === del.dataset.emdel);
+    if (!confirm(`Tirar ${x.email} desta lista?`)) return;
+    await sb.from("emails_copia").delete().eq("id", x.id);
+  }
+  msg(""); carregarEmailsAdm();
+});
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "emAtivo") return;
+  const v = e.target.checked;
+  if (v && !confirm("Ligar o envio automático? A partir de agora, LVIs, registros avulsos e respostas de OBS reais passam a gerar e-mails.")) { e.target.checked = false; return; }
+  const { error } = await sb.from("emails_config").update({ envio_ativo: v }).eq("id", 1);
+  if (error) { e.target.checked = !v; $("#emMsg").textContent = amigavel(error); }
+});
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest("#emTeste")) return;
+  $("#emMsg").textContent = "Enviando…";
+  const { error } = await sb.rpc("email_teste");
+  $("#emMsg").textContent = error ? "Não foi possível: " + amigavel(error) : "Pedido enviado. Confira sua caixa de entrada em alguns segundos.";
+  setTimeout(carregarEmailsAdm, 8000);
+});
 function abaAdm(a){
   document.querySelectorAll("#admTabs button").forEach((b) => b.classList.toggle("on", b.dataset.aba === a));
   document.querySelectorAll("#admPainel .abasec").forEach((s) => s.classList.toggle("on", s.dataset.aba === a));
@@ -1500,39 +1910,70 @@ $("#simAplicar").addEventListener("click", () => {
 });
 document.addEventListener("click", (e) => {
   if (e.target.id === "simSair") aplicarSim(null);
-  else if (e.target.id === "simSug") abrirAdm("sug");
+  else if (e.target.id === "simSug") { const rot = { inspetor: "Inspetor", consulta: "Consulta", executora: "Executora" }; abrirSugestoes(SIM?.papel ? "Tela inicial · visão " + (rot[SIM.papel] || SIM.papel) : ""); }
   else if (simulando() && e.target.closest("#acoes a")) { if (!confirm("Você está simulando outro perfil. A LV abre de verdade, com o seu usuário de administrador. Continuar?")) e.preventDefault(); }
 });
-// sugestões (tabela "sugestoes", só admin)
+// Rev. 10 · sugestões no menu do usuário: cada um vê as suas; o admin vê todas e aprova ou reprova
+// (reprovada some para o autor 10 dias depois da avaliação; o banco já filtra)
 let SUGS = [];
+const SG_ROT = { pendente: "Pendente", aprovada: "✅ Aprovada", reprovada: "✕ Reprovada" };
+function abrirSugestoes(tela){
+  $("#menuUsr").hidden = true; $("#sgPainel").hidden = false; document.body.style.overflow = "hidden"; $("#sugMsg").textContent = "";
+  const adm = papel() === "admin";
+  $("#sgAjuda").textContent = adm ? "Você vê as sugestões de todos os usuários e decide: aprovada segue para as próximas revisões; reprovada aparece assim para quem sugeriu e some da lista dele 10 dias depois."
+    : "Sua sugestão fica registrada com o seu nome e vai para o administrador avaliar. Aqui você acompanha a situação de cada uma.";
+  $("#sgTit").textContent = adm ? "Todas as sugestões" : "Minhas sugestões";
+  $("#sugCopiar").hidden = !adm; if (tela) $("#sugTela").value = tela;
+  carregarSugestoes();
+}
 async function carregarSugestoes(){
+  $("#sugLista").innerHTML = `<p class="hint">Carregando…</p>`;
   const { data, error } = await sb.from("sugestoes").select("*").order("criado_em", { ascending: false }).limit(500);
-  if (error) { $("#sugLista").innerHTML = `<p class="hint">Não foi possível carregar as sugestões: ${esc(error.message)}</p>`; return; }
-  SUGS = data; listarSugestoes();
+  if (error) { $("#sugLista").innerHTML = `<p class="hint">Não foi possível carregar as sugestões: ${esc(amigavel(error))}</p>`; return; }
+  SUGS = data || []; listarSugestoes();
 }
 function listarSugestoes(){
-  const todas = $("#sugVerTodas").checked, l = SUGS.filter((x) => todas || !x.resolvida);
-  $("#sugLista").innerHTML = l.length ? l.map((x) => `<div class="sug${x.resolvida ? " ok" : ""}"><div class="q">${dataHoraBR(x.criado_em)} · ${esc(x.autor_nome || "")}${x.tela ? " · " + esc(x.tela) : ""}</div><div class="t">${esc(x.texto)}</div><button class="lnk" type="button" data-sugok="${x.id}">${x.resolvida ? "Reabrir" : "Marcar como resolvida"}</button> · <button class="lnk" type="button" data-sugdel="${x.id}" style="color:var(--nc)">Apagar</button></div>`).join("")
-    : `<p class="hint">${SUGS.length ? "Nenhuma sugestão pendente." : "Nenhuma sugestão anotada ainda."}</p>`;
+  const adm = papel() === "admin", f = $("#sgFiltro").value;
+  const l = SUGS.filter((x) => !f || (x.situacao || "pendente") === f);
+  const resta = (x) => { if (!x.avaliada_em) return ""; const d = 10 - Math.floor((Date.now() - new Date(x.avaliada_em)) / 864e5); return d > 0 ? ` · some da lista em ${d} dia${d === 1 ? "" : "s"}` : ""; };
+  $("#sugLista").innerHTML = l.length ? l.map((x) => { const st = x.situacao || "pendente", meu = x.autor_id === PERFIL.id;
+    return `<div class="sug sg-${st}"><div class="q">${dataHoraBR(x.criado_em)}${adm ? " · " + esc(x.autor_nome || "") : ""}${x.tela ? " · " + esc(x.tela) : ""}</div>
+      <div>${esc(x.texto)}</div>
+      <div class="sgst"><span class="tag sgt-${st}">${SG_ROT[st]}</span>${st !== "pendente" && x.avaliada_em ? `<small> em ${dataHoraBR(x.avaliada_em)}${x.avaliada_por_nome ? " por " + esc(x.avaliada_por_nome) : ""}${!adm && st === "reprovada" ? resta(x) : ""}</small>` : ""}</div>
+      ${x.motivo ? `<div class="hint">Comentário: ${esc(x.motivo)}</div>` : ""}
+      <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${adm ? (st === "pendente"
+          ? `<button class="btn sm ok" type="button" data-sgav="aprovada" data-id="${x.id}">Aprovar</button><button class="btn sec sm" type="button" data-sgav="reprovada" data-id="${x.id}">Reprovar</button>`
+          : `<button class="btn sec sm" type="button" data-sgav="pendente" data-id="${x.id}">Voltar para pendente</button>`) : ""}
+        ${adm || (meu && st === "pendente") ? `<button class="btn sec sm" type="button" data-sgdel="${x.id}" style="color:var(--nc)">Apagar</button>` : ""}</div></div>`; }).join("")
+    : `<p class="hint">${SUGS.length ? "Nenhuma sugestão neste filtro." : adm ? "Nenhuma sugestão registrada ainda." : "Você ainda não enviou sugestões."}</p>`;
 }
-$("#sugVerTodas").addEventListener("change", listarSugestoes);
+$("#btnSug").addEventListener("click", () => abrirSugestoes());
+$("#sgFechar").addEventListener("click", () => { $("#sgPainel").hidden = true; document.body.style.overflow = ""; });
+$("#sgPainel").addEventListener("click", (e) => { if (e.target.id === "sgPainel") { $("#sgPainel").hidden = true; document.body.style.overflow = ""; } });
+$("#sgFiltro").addEventListener("change", listarSugestoes);
 $("#sugSalvar").addEventListener("click", async () => {
   const texto = $("#sugTexto").value.trim(); if (!texto) { $("#sugMsg").textContent = "Escreva a sugestão."; return; }
-  $("#sugSalvar").disabled = true; $("#sugMsg").textContent = "Salvando…";
-  const { error } = await sb.from("sugestoes").insert({ tela: $("#sugTela").value.trim() || null, texto, autor_nome: PERFIL.nome });
+  $("#sugSalvar").disabled = true; $("#sugMsg").textContent = "Enviando…";
+  const { error } = await sb.from("sugestoes").insert({ tela: $("#sugTela").value.trim() || null, texto, autor_id: PERFIL.id, autor_nome: PERFIL.nome });
   $("#sugSalvar").disabled = false;
-  if (error) { $("#sugMsg").textContent = "Não foi possível salvar: " + error.message; return; }
-  $("#sugTexto").value = ""; $("#sugMsg").textContent = "Sugestão salva."; carregarSugestoes();
+  if (error) { $("#sugMsg").textContent = "Não foi possível enviar: " + amigavel(error); return; }
+  $("#sugTexto").value = ""; $("#sugTela").value = ""; $("#sugMsg").textContent = "Sugestão enviada."; carregarSugestoes();
 });
 $("#sugLista").addEventListener("click", async (e) => {
-  const ok = e.target.closest("[data-sugok]"), del = e.target.closest("[data-sugdel]");
-  if (ok) { const x = SUGS.find((s) => s.id === Number(ok.dataset.sugok)); const { error } = await sb.from("sugestoes").update({ resolvida: !x.resolvida }).eq("id", x.id); if (error) alert(error.message); else carregarSugestoes(); }
-  if (del) { if (!confirm("Apagar esta sugestão?")) return; const { error } = await sb.from("sugestoes").delete().eq("id", Number(del.dataset.sugdel)); if (error) alert(error.message); else carregarSugestoes(); }
+  const av = e.target.closest("[data-sgav]"), del = e.target.closest("[data-sgdel]");
+  if (av) {
+    const st = av.dataset.sgav; let motivo = null;
+    if (st === "reprovada") { motivo = prompt("Motivo da reprovação (opcional; aparece para quem sugeriu):", ""); if (motivo === null) return; motivo = motivo.trim() || null; }
+    const upd = st === "pendente" ? { situacao: "pendente", avaliada_em: null, avaliada_por_nome: null, motivo: null } : { situacao: st, avaliada_em: new Date().toISOString(), avaliada_por_nome: PERFIL.nome, motivo };
+    const { error } = await sb.from("sugestoes").update(upd).eq("id", Number(av.dataset.id));
+    if (error) alert(amigavel(error)); else carregarSugestoes();
+  }
+  if (del) { if (!confirm("Apagar esta sugestão?")) return; const { error } = await sb.from("sugestoes").delete().eq("id", Number(del.dataset.sgdel)); if (error) alert(amigavel(error)); else carregarSugestoes(); }
 });
 $("#sugCopiar").addEventListener("click", async () => {
-  const p = SUGS.filter((x) => !x.resolvida);
+  const p = SUGS.filter((x) => (x.situacao || "pendente") === "pendente");
   if (!p.length) { $("#sugMsg").textContent = "Não há sugestões pendentes."; return; }
-  const txt = p.map((x, i) => `${i + 1}. ${x.tela ? "[" + x.tela + "] " : ""}${x.texto}`).join("\n");
+  const txt = p.map((x, i) => `${i + 1}. ${x.tela ? "[" + x.tela + "] " : ""}${x.texto} (${x.autor_nome || ""})`).join("\n");
   try { await navigator.clipboard.writeText(txt); $("#sugMsg").textContent = `${p.length} sugest${p.length === 1 ? "ão copiada" : "ões copiadas"}. É só colar na conversa com o Claude.`; }
   catch { prompt("Copie o texto:", txt); }
 });
@@ -1542,7 +1983,7 @@ let LISTAS = [];
 const LOTES = { L1: "Lote 1", L2: "Lote 2" };
 async function carregarListasAdm(){
   const { data, error } = await sb.from("listas_formulario").select("*").order("nome");
-  if (error) { $("#lsItens").innerHTML = `<p class="hint">Não foi possível carregar as listas: ${esc(error.message)}</p>`; return; }
+  if (error) { $("#lsItens").innerHTML = `<p class="hint">Não foi possível carregar as listas: ${esc(amigavel(error))}</p>`; return; }
   LISTAS = data; mostrarListasAdm();
 }
 function mostrarListasAdm(){
@@ -1576,14 +2017,14 @@ $("#lsAdd").addEventListener("click", async () => {
   $("#lsAdd").disabled = true; $("#lsMsg").textContent = "Incluindo…";
   const { error } = await sb.from("listas_formulario").insert(novo);
   $("#lsAdd").disabled = false;
-  if (error) { $("#lsMsg").textContent = /duplicate|unique/i.test(error.message) ? "Este item já existe na lista (se estiver desativado, use Reativar)." : "Não foi possível incluir: " + error.message; return; }
+  if (error) { $("#lsMsg").textContent = /duplicate|unique/i.test(error.message) ? "Este item já existe na lista (se estiver desativado, use Reativar)." : "Não foi possível incluir: " + amigavel(error); return; }
   $("#lsNome").value = ""; $("#lsLat").value = ""; $("#lsLon").value = ""; $("#lsMsg").textContent = `“${nome}” incluído.`;
   carregarListasAdm();
 });
 $("#lsItens").addEventListener("click", async (e) => {
   const at = e.target.closest("[data-lsat]"), del = e.target.closest("[data-lsdel]");
-  if (at) { const x = LISTAS.find((r) => r.id === Number(at.dataset.lsat)); const { error } = await sb.from("listas_formulario").update({ ativo: !x.ativo }).eq("id", x.id); if (error) alert(error.message); else carregarListasAdm(); }
-  if (del) { const x = LISTAS.find((r) => r.id === Number(del.dataset.lsdel)); if (!confirm(`Apagar “${x.nome}” da lista? As inspeções já feitas não mudam.`)) return; const { error } = await sb.from("listas_formulario").delete().eq("id", x.id); if (error) alert(error.message); else carregarListasAdm(); }
+  if (at) { const x = LISTAS.find((r) => r.id === Number(at.dataset.lsat)); const { error } = await sb.from("listas_formulario").update({ ativo: !x.ativo }).eq("id", x.id); if (error) alert(amigavel(error)); else carregarListasAdm(); }
+  if (del) { const x = LISTAS.find((r) => r.id === Number(del.dataset.lsdel)); if (!confirm(`Apagar “${x.nome}” da lista? As inspeções já feitas não mudam.`)) return; const { error } = await sb.from("listas_formulario").delete().eq("id", x.id); if (error) alert(amigavel(error)); else carregarListasAdm(); }
 });
 
 /* ---------- CSV ---------- */
@@ -1601,13 +2042,13 @@ $("#csvDesv").addEventListener("click", () => baixarCsv(`OBS_SP-123_${hojeISO()}
   ["codigo","Código da OBS"],["origem","Origem",(x)=>x.tipo_inspecao === "IA" ? "Registro avulso" : "LV"],["tipo","Tipo"],["status","Situação"],["codigo_lv","Código da inspeção"],
   ["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["sentido","Sentido"],
   ["encarregado","Encarregado"],["inspetor","Inspetor"],["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["item","Item"],["grupo","Grupo / Tema"],
-  ["pergunta","Pergunta"],["descricao","Descrição"],["sugestao","Sugestão / Recomendação de correção"],["acoes","Ações corretivas (CI)"],["gravidade","Criticidade"],
+  ["pergunta","Pergunta"],["descricao","Descrição"],["sugestao","Sugestão / Sugestão de correção"],["acoes","Ações corretivas (CI)"],["gravidade","Criticidade"],
   ["prazo_dias","Prazo (dias)"],["prazo_limite","Prazo limite",(x)=>dataBR(x.prazo_limite)],["venc","Vencido",(x)=>vencida(x) ? "Sim" : ""],
   ["trat","Tratativas (histórico)",(x)=>(TRAT.get(x.id) || []).map((t) => `${dataHoraBR(t.criado_em)} · ${ROT_TRAT[t.tipo]} · ${t.usuario_nome || ""}: ${t.texto}${t.anexos?.length ? ` [${t.anexos.length} anexo(s)]` : ""}`).join(" || ")]])));
 $("#csvInsp").addEventListener("click", () => baixarCsv(`Inspecoes_SP-123_${hojeISO()}.csv`, csv(VIS.lv, [
   ["codigo","Código"],["tipo","Tipo",(x)=>x.tipo === "IA" ? "Registro avulso" : "LV"],["data","Data",(x)=>dataBR(x.data)],["hora","Hora",hora],["projeto","Projeto"],
   ["executora","Executora"],["atividade","Frente / Atividade"],["local","Local"],["km","Km"],["sentido","Sentido"],["encarregado","Encarregado"],["inspetor","Inspetor"],
-  ["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["qtd_c","C"],["qtd_ci","CI"],["qtd_nc","NC / apontamentos"],["qtd_na","NA"],
+  ["lat","Latitude",(x)=>num(x.lat)],["lon","Longitude",(x)=>num(x.lon)],["qtd_c","C"],["qtd_ci","CI"],["qtd_nc","OBS"],["qtd_na","NA"],
   ["conformidade","Conformidade (%)",(x)=>num(x.conformidade)],["obs","Observações gerais"]])));
 
 /* ---------- filtros: aplicam sozinhos ---------- */

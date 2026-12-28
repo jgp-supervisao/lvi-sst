@@ -56,8 +56,8 @@
   function vazio(tipo, st) {
     if (!st || !st.h) return true;
     if (tipo === "LV" && st.base) return false;   // reinspeção
-    const cab = (st.h.obs || "").trim() || st.h.atividade || st.h.ponto || st.h.km || st.h.resp;
-    if (tipo === "IA") return !cab && !(st.a || []).length;
+    const cab = (st.h.obs || "").trim() || st.h.atividade || st.h.ponto || (st.h.km && st.h.kmOrigem !== "gps") || st.h.resp || st.h.sentido;   // Rev. 10
+    if (tipo === "IA") return !cab && !(st.a || []).some((a) => (a.desc || "").trim() || (a.sug || "").trim() || a.tema || (a.fotos || []).length || a.grav);
     return !cab && !Object.values(st.r || {}).some((r) => (r.v && r.v !== "NA") || (r.desc || "").trim() || (r.sug || "").trim() || (r.fotos || []).length || (r.fotos2 || []).length);
   }
   function fotosDe(tipo, st) {
@@ -223,5 +223,59 @@
     const la = st.alterado ? new Date(st.alterado).toISOString() : "";
     return c && la <= (c.alt || "") ? { ok: true, em: c.alt } : { ok: false };
   }
-  window.Nuvem = { RASC_DIAS, iniciar, sincronizar, agendar, excluir, locais, situacao, vazio };
+  /* ---------- Rev. 10 · registro de erros (item 20 da revisão de segurança) ----------
+     O usuário vê uma mensagem simples; o detalhe técnico vai para a tabela app_erros
+     (só o admin lê) e entra no resumo semanal por e-mail. No máximo 15 registros por página aberta. */
+  const fila = [], vistos = new Set(); let enviados = 0;
+  const pagina = () => (location.pathname.split("/").pop() || "index.html") + (location.hash || "").split("?")[0];
+  const versao = () => (document.querySelector(".rev")?.textContent || "").trim() + (CFG?.teste ? " · teste" : "");
+  function registrarErro(msg, detalhe) {
+    const m = String(msg || "").slice(0, 1000); if (!m) return;
+    const k = pagina() + "|" + m; if (vistos.has(k) || enviados >= 15) return; vistos.add(k); enviados++;
+    fila.push({ pagina: pagina(), mensagem: m, detalhe: String(detalhe || "").slice(0, 4000) || null, versao: versao() });
+    descarregar();
+  }
+  async function descarregar() {
+    if (!CFG?.sb || !CFG.uid || !navigator.onLine) return;
+    while (fila.length) { const r = fila.shift(); try { await CFG.sb.from("app_erros").insert({ ...r, usuario_id: CFG.uid }); } catch { /* sem rede: perde o registro, não trava o app */ } }
+  }
+  addEventListener("error", (ev) => { if (ev.message) registrarErro(ev.message, `${ev.filename || ""}:${ev.lineno || ""}:${ev.colno || ""}\n${ev.error?.stack || ""}`); });
+  addEventListener("unhandledrejection", (ev) => { const r = ev.reason; registrarErro(r?.message || r, r?.stack || ""); });
+  addEventListener("online", descarregar);
+  // texto simples para o usuário + registro do detalhe técnico
+  function amigavel(er) {
+    const raw = String(er?.message || er?.error_description || er || "").trim();
+    let t;
+    if (/failed to fetch|networkerror|load failed|network request failed|err_internet|offline/i.test(raw)) t = "Sem conexão com a internet. Tente de novo quando o sinal voltar.";
+    else if (/jwt|expired|not authenticated|invalid refresh|session/i.test(raw)) t = "Sua sessão expirou. Saia e entre de novo.";
+    else if (/permission denied|row-level security|violates row|42501|not allowed|forbidden/i.test(raw)) t = "Você não tem permissão para esta ação.";
+    else if (/duplicate|unique/i.test(raw)) t = "Este item já existe.";
+    else if (/check constraint|violates check|_val_/i.test(raw)) t = "Algum campo passou do tamanho permitido ou tem um valor inválido. Revise e tente de novo.";
+    else if (/timeout|timed out|504|gateway/i.test(raw)) t = "O servidor demorou para responder. Tente de novo.";
+    else if (/quota|exceeded the quota|storage full/i.test(raw)) t = "O armazenamento do aparelho está cheio. Libere espaço e tente de novo.";
+    else if (/[áàâãéêíóôõúç]/i.test(raw) && raw.length < 300 && !/[{}<>]|\bat\s/.test(raw)) return raw.replace(/^[A-Z_]+:\s*/, "");   // mensagens do próprio app, já em português
+    else t = "Algo deu errado. O detalhe foi registrado para correção.";
+    if (!/^Sem conexão|^Este item já existe/.test(t)) registrarErro(raw || t, [er?.code, er?.details, er?.hint, er?.stack].filter(Boolean).join("\n"));
+    return t;
+  }
+  /* Rev. 10 · login com bloqueio após 3 senhas erradas; só libera depois de redefinir a senha ("Esqueci minha senha") */
+  const MSG_BLOQ = "Acesso bloqueado após 3 tentativas erradas. Toque em “Esqueci minha senha” para criar uma nova senha.";
+  async function entrarComSenha(sb, email, senha) {
+    email = String(email || "").trim();
+    try { const { data: b } = await sb.rpc("login_situacao", { p_email: email }); if (b === true) return { error: true, msg: MSG_BLOQ }; } catch { /* sem a checagem, segue para o login normal */ }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
+    if (!error) { try { await sb.rpc("login_ok"); } catch {} return { data }; }
+    if (/bloquead/i.test(error.message || "")) return { error, msg: MSG_BLOQ };
+    if (/invalid login|invalid credentials/i.test(error.message || "")) {
+      let r = null; try { ({ data: r } = await sb.rpc("login_falha", { p_email: email })); } catch {}
+      if (r === 0) return { error, msg: MSG_BLOQ };
+      return { error, msg: "E-mail ou senha incorretos." + (r ? ` Resta${r > 1 ? "m" : ""} ${r} tentativa${r > 1 ? "s" : ""} antes do bloqueio.` : "") };
+    }
+    return { error, msg: "Não foi possível entrar: " + amigavel(error) };
+  }
+  window.amigavel = amigavel;
+  const iniciarBase = iniciar;
+  iniciar = function (cfg) { iniciarBase(cfg); descarregar(); };
+
+  window.Nuvem = { RASC_DIAS, iniciar, sincronizar, agendar, excluir, locais, situacao, vazio, amigavel, registrarErro, entrarComSenha };
 })();
